@@ -928,21 +928,58 @@ function telaLista(){
   const c = CACHE[EV_SEL];
   if (!c){ $('#corpo').innerHTML = '<div class="spin"></div>'; carregarEvento(EV_SEL).then(() => ir('lista')); return; }
   const conf = c.convidados.filter(x => x.rsvp === 'confirmado');
+  const pessoas = conf.reduce((s,x) => s + 1 + (x.acompanhantes||0), 0);
+
+  const nomesDe = x => {
+    const arr = Array.isArray(x.acompanhantes_nomes) ? x.acompanhantes_nomes : [];
+    return arr.length ? arr.map(n => esc(n)).join(' · ') : '';
+  };
 
   $('#corpo').innerHTML =
     '<h1>Lista de confirmados</h1>' +
-    '<p class="sub">' + esc(c.evento.nome) + ' · ' + dataBR(c.evento.data) + '</p>' +
+    '<p class="sub">' + esc(c.evento.nome) + ' · ' + dataBR(c.evento.data) +
+      (c.evento.hora ? ' · ' + esc(c.evento.hora) : '') + '<br>' +
+      '<b>' + conf.length + '</b> confirmações · <b>' + pessoas + '</b> pessoas no total</p>' +
     '<div class="card">' +
-      (conf.length ? conf.map(x =>
-        '<div class="item" onclick="confirmarManual(\'' + x.id + '\')">' +
-          '<div class="av">' + esc(x.nome.trim()[0] || '?') + '</div>' +
+      (conf.length ? conf.map(x => {
+        const nomes = nomesDe(x);
+        return '<div class="item" onclick="confirmarManual(\'' + x.id + '\')">' +
+          '<div class="av">' + esc(String(x.nome||'?').trim()[0] || '?') + '</div>' +
           '<div class="tx"><b>' + esc(x.nome) + '</b>' +
             '<span>' + (1+(x.acompanhantes||0)) + ' pessoa' + ((1+(x.acompanhantes||0))>1?'s':'') +
-            ' · Mesa ' + esc(x.mesa || '—') + '</span></div>' +
+            ' · Mesa ' + esc(x.mesa || '—') + '</span>' +
+            (nomes ? '<span style="color:#4A5568">＋ ' + nomes + '</span>' : '') +
+            (x.documento ? '<span style="font-size:11px;color:#8A94A6">RG/CPF ' + esc(x.documento) + '</span>' : '') +
+          '</div>' +
           '<div class="vl">' + (x.checkin_em ? '<span class="tg n">entrou</span>' : '<span class="tg ok">✓</span>') + '</div>' +
-        '</div>').join('')
-        : '<div class="vazio">Nenhum confirmado.</div>') +
-    '</div>';
+        '</div>';
+      }).join('')
+        : '<div class="vazio">Nenhum confirmado ainda.</div>') +
+    '</div>' +
+    (conf.length ? '<button class="btn g" onclick="exportarLista()">Baixar lista (CSV)</button>' : '');
+}
+
+/* exporta a lista de confirmados com os nomes dos acompanhantes */
+function exportarLista(){
+  const c = CACHE[EV_SEL];
+  if (!c) return;
+  const conf = c.convidados.filter(x => x.rsvp === 'confirmado');
+  const cab = ['Nome','RG/CPF','Telefone','Pessoas','Acompanhantes','Mesa','Check-in'];
+  const linhas = [cab.join(';')];
+  conf.forEach(x => {
+    const arr = Array.isArray(x.acompanhantes_nomes) ? x.acompanhantes_nomes : [];
+    const campos = [
+      x.nome || '', x.documento || '', x.telefone || '',
+      String(1 + (x.acompanhantes||0)), arr.join(', '),
+      x.mesa || '', x.checkin_em ? new Date(x.checkin_em).toLocaleString('pt-BR') : ''
+    ];
+    linhas.push(campos.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';'));
+  });
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'confirmados-' + (c.evento.nome || 'evento').replace(/[^\w]+/g,'-').toLowerCase() + '.csv';
+  a.click();
 }
 
 /* ============================================================
