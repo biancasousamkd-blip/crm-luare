@@ -163,9 +163,11 @@ function erro(msg, extra){
    TELA 1 — FORMULÁRIO DO CONVIDADO
    ============================================================ */
 let EVENTO = null;
+let CODIGO_EVENTO = null;
 
 function telaFormulario(d){
   EVENTO = d;
+  CODIGO_EVENTO = d.codigo || codigo();
   SEM_ACOMP = false;
   const max = (d.max_acompanhantes === null || d.max_acompanhantes === undefined) ? 3 : Number(d.max_acompanhantes);
   const encerrado = d.prazo && new Date() > new Date(d.prazo + 'T23:59:59');
@@ -273,7 +275,7 @@ function confirmar(){
   msg.innerHTML = '<div class="spin"></div>';
 
   rpc('conv_autocadastro', {
-    p_codigo: codigo(),
+    p_codigo: CODIGO_EVENTO,
     p_nome: nome,
     p_documento: doc,
     p_telefone: tel || null,
@@ -303,7 +305,7 @@ function recusar(){
   }
   app().innerHTML = '<div class="spin"></div>';
   rpc('conv_autocadastro', {
-    p_codigo: codigo(), p_nome: nome, p_documento: doc,
+    p_codigo: CODIGO_EVENTO, p_nome: nome, p_documento: doc,
     p_telefone: el('tel').value.trim() || null, p_acompanhantes: []
   }).then(r => {
     if (!r || !r.ok){ erro((r && r.erro) || 'Não conseguimos registrar.'); return; }
@@ -364,13 +366,14 @@ function mostrarIngresso(tok){
    ============================================================ */
 function abrir(){
   if (tokenOld()){ mostrarIngresso(tokenOld()); return; }   // link antigo do ingresso
-  if (!codigo()){
-    erro('Este link está incompleto.',
-         'Use o link que você recebeu da Luare Eventos.');
-    return;
-  }
+
+  // aceita ?c=codigo, #codigo ou o link curto sem nada (abre o evento ativo)
   app().innerHTML = '<div class="spin"></div>';
-  rpc('conv_evento_publico', { p_codigo: codigo() })
+  const carregar = codigo()
+    ? rpc('conv_evento_publico', { p_codigo: codigo() })
+    : rpc('conv_evento_ativo', {});
+
+  carregar
     .then(d => {
       if (!d || !d.ok){ erro((d && d.erro) || 'Link inválido.'); return; }
       telaFormulario(d);
