@@ -4,85 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confirmação de presença · LUARE EVENTOS</title>
-<meta name="theme-color" content="#1B2A4A">
+<meta name="theme-color" content="#04153E">
 <style>
 :root{
-  --navy:#1B2A4A; --navy2:#24365C; --gold:#C6A15B; --cream:#FBF7F0;
-  --ink:#1F2430; --muted:#6B7280; --line:#E5E0D6; --ok:#2E7D5B; --bad:#B3453B;
-  --radius:18px;
+  --navy:#04153E; --navy2:#0A253E; --gold:#B08145; --gold-l:#C9A063; --cream:#F6F7EC;
+  --ink:#16203A; --muted:#6E7484; --line:#E3E0D2; --ok:#1F7A4D; --bad:#A3262C;
+  --radius:16px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  background:var(--cream); color:var(--ink); min-height:100vh;
+  background:linear-gradient(160deg,#F6F7EC 0%,#EFF1E6 100%); color:var(--ink); min-height:100vh;
   display:flex; flex-direction:column; align-items:center;
   padding:0 0 env(safe-area-inset-bottom);
 }
-.wrap{width:100%;max-width:520px;padding:24px 20px 40px}
-header{text-align:center;padding:14px 0 22px}
+.wrap{width:100%;max-width:520px;padding:22px 18px 40px}
+header{text-align:center;padding:10px 0 20px}
+.logo{height:52px;display:block;margin:0 auto 8px}
 .marca{
-  font-family:Georgia,"Times New Roman",serif; font-size:13px; letter-spacing:.34em;
+  font-family:Georgia,"Times New Roman",serif; font-size:11px; letter-spacing:.34em;
   text-transform:uppercase; color:var(--gold); font-weight:600;
 }
-.linha{width:44px;height:1px;background:var(--gold);margin:12px auto}
+.linha{width:44px;height:1px;background:var(--gold);margin:10px auto 0}
 .card{
-  background:#fff;border-radius:var(--radius);padding:26px 22px;
-  box-shadow:0 2px 4px rgba(27,42,74,.04),0 12px 30px rgba(27,42,74,.07);
-  border:1px solid rgba(198,161,91,.16);
+  background:#fff;border-radius:var(--radius);padding:24px 20px;
+  box-shadow:0 2px 4px rgba(4,21,62,.04),0 12px 30px rgba(4,21,62,.08);
+  border:1px solid rgba(176,129,69,.18);
 }
 h1{
-  font-family:Georgia,"Times New Roman",serif; font-size:25px; line-height:1.25;
-  margin:0 0 6px; color:var(--navy); font-weight:400; text-align:center;
+  font-family:Georgia,"Times New Roman",serif; font-size:23px; line-height:1.28;
+  margin:0 0 8px; color:var(--navy); font-weight:400; text-align:center;
 }
-.sub{color:var(--muted);font-size:14.5px;text-align:center;margin:0 0 22px;line-height:1.5}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin:0 0 20px;line-height:1.55}
 .info{
-  background:var(--cream);border-radius:12px;padding:14px 16px;margin:0 0 20px;
+  background:var(--cream);border-radius:11px;padding:13px 15px;margin:0 0 12px;
   border-left:3px solid var(--gold);
 }
-.info .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.info .v{font-size:15px;color:var(--navy);font-weight:600}
-.info + .info{margin-top:10px}
+.info .l{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.info .v{font-size:14.5px;color:var(--navy);font-weight:600;line-height:1.4}
 .btn{
-  display:block;width:100%;padding:16px;border:0;border-radius:13px;font-size:15.5px;
+  display:block;width:100%;padding:15px;border:0;border-radius:12px;font-size:15.5px;
   font-weight:600;cursor:pointer;font-family:inherit;transition:transform .1s,opacity .15s;
 }
 .btn:active{transform:scale(.985)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.p{background:var(--navy);color:#fff}
 .btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
-.btn.ok{background:var(--ok);color:#fff}
-.btn.bad{background:#fff;color:var(--bad);border:1.5px solid rgba(179,69,59,.3)}
-.space{height:11px}
-.campo{margin:0 0 14px}
-.campo label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
-select,input[type=number],input[type=text]{
-  width:100%;padding:14px;font-size:15.5px;font-family:inherit;color:var(--ink);
-  border:1.5px solid var(--line);border-radius:12px;background:#fff;appearance:none;
+.space{height:10px}
+.campo{margin:0 0 15px}
+.campo label{display:block;font-size:12.5px;color:#39415A;margin-bottom:6px;font-weight:600}
+.campo .ajuda{font-weight:400;color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+select,input[type=text],input[type=tel]{
+  width:100%;padding:13px 14px;font-size:16px;font-family:inherit;color:var(--ink);
+  border:1.5px solid var(--line);border-radius:11px;background:#FCFCF7;appearance:none;
 }
-select:focus,input:focus{outline:0;border-color:var(--gold)}
-.qrbox{text-align:center;padding:8px 0 4px}
-.qrbox img{width:224px;height:224px;display:block;margin:0 auto;border-radius:10px}
-.mesa{
-  margin:18px 0 0;text-align:center;background:var(--navy);color:#fff;
-  border-radius:14px;padding:16px;
-}
-.mesa .l{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
-.mesa .v{font-family:Georgia,serif;font-size:31px;line-height:1}
+input:focus,select:focus{outline:0;border-color:var(--gold);background:#fff}
+.qrbox{text-align:center;padding:10px 0 4px}
+.qrbox canvas,.qrbox img{width:230px;height:230px;display:block;margin:0 auto;border-radius:10px}
 .ok-box{
-  background:#EAF4EE;border:1px solid rgba(46,125,91,.2);border-radius:12px;
-  padding:14px 16px;color:#1F5C43;font-size:14px;line-height:1.55;margin:0 0 18px;
+  background:#E9F3EC;border:1px solid rgba(31,122,77,.2);border-radius:11px;
+  padding:13px 15px;color:#175B39;font-size:13.5px;line-height:1.55;margin:0 0 16px;
 }
 .bad-box{
-  background:#FBEDEB;border:1px solid rgba(179,69,59,.2);border-radius:12px;
-  padding:14px 16px;color:#8E3730;font-size:14px;line-height:1.55;margin:0 0 18px;
+  background:#FAEDEE;border:1px solid rgba(163,38,44,.2);border-radius:11px;
+  padding:13px 15px;color:#8C2026;font-size:13.5px;line-height:1.55;margin:0 0 16px;
 }
 .entrou{
-  background:#EAF4EE;border:1px solid rgba(46,125,91,.25);border-radius:12px;
-  padding:12px 15px;color:#1F5C43;font-size:13.5px;margin-top:16px;text-align:center;
+  background:#E9F3EC;border:1px solid rgba(31,122,77,.25);border-radius:11px;
+  padding:12px;color:#175B39;font-size:13px;margin-top:14px;text-align:center;
 }
-footer{text-align:center;color:#A9A29A;font-size:11.5px;margin-top:26px;line-height:1.7}
-.oculto{display:none !important}
+.pessoas{background:var(--cream);border-radius:11px;padding:13px 15px;margin:14px 0}
+.pessoas .l{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.pessoas .n{font-size:14.5px;line-height:1.7}
+.pessoas .n b{color:var(--navy)}
+.mesa{
+  margin:14px 0 0;text-align:center;background:var(--navy);color:#fff;
+  border-radius:13px;padding:15px;
+}
+.mesa .l{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l);margin-bottom:5px}
+.mesa .v{font-family:Georgia,serif;font-size:29px;line-height:1}
+footer{text-align:center;color:#9AA0AE;font-size:11px;margin-top:24px;line-height:1.7}
 .spin{
   width:26px;height:26px;border:2.5px solid var(--line);border-top-color:var(--gold);
   border-radius:50%;animation:g .8s linear infinite;margin:34px auto;
@@ -95,23 +97,18 @@ footer{text-align:center;color:#A9A29A;font-size:11.5px;margin-top:26px;line-hei
 <body>
 <div class="wrap">
   <header>
-    <div class="marca">Luare Eventos</div>
+    <img class="logo" id="logo" alt="LUARE" src="data:image/png;base64,data:image/png;base64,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">
+    <div class="marca">Porque celebrar importa</div>
     <div class="linha"></div>
   </header>
 
   <div id="app"><div class="spin"></div></div>
 
-  <footer>
-    LUARE EVENTOS · Santana / AP<br>
-    Porque celebrar importa
-  </footer>
+  <footer>LUARE EVENTOS · Santana / AP</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
-/* ============================================================
-   CONFIG — mesmo projeto Supabase dos outros sistemas da Luare
-   ============================================================ */
 const SB_URL = 'https://cpvqnvonltcuzsnoigci.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
 
@@ -121,11 +118,7 @@ const app = () => el('app');
 function rpc(fn, corpo){
   return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
     method: 'POST',
-    headers: {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
-      'Content-Type': 'application/json'
-    },
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo || {})
   }).then(r => r.json());
 }
@@ -143,11 +136,15 @@ const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-fe
 function diaSemana(iso){
   if (!iso) return '';
   const p = String(iso).slice(0,10).split('-');
-  const dt = new Date(+p[0], +p[1]-1, +p[2]);
-  return DIAS[dt.getDay()];
+  return DIAS[new Date(+p[0], +p[1]-1, +p[2]).getDay()];
 }
 
-function token(){
+/* código do evento: ?c= confra2026  (link antigo com ?t= ainda abre o ingresso) */
+function codigo(){
+  const m = location.search.match(/[?&]c=([^&]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function tokenOld(){
   const m = location.search.match(/[?&]t=([^&]+)/) || location.hash.match(/t=([^&]+)/);
   return m ? decodeURIComponent(m[1]) : null;
 }
@@ -162,152 +159,187 @@ function erro(msg, extra){
 }
 
 /* ============================================================
-   TELA 1 — CONFIRMAÇÃO
+   TELA 1 — FORMULÁRIO DO CONVIDADO
    ============================================================ */
-function telaConfirmar(d){
+let EVENTO = null;
+
+function telaFormulario(d){
+  EVENTO = d;
+  const max = (d.max_acompanhantes === null || d.max_acompanhantes === undefined) ? 3 : Number(d.max_acompanhantes);
   const encerrado = d.prazo && new Date() > new Date(d.prazo + 'T23:59:59');
-  const jaResp = d.rsvp !== 'pendente';
 
-  let html = '<div class="card fade">';
-  html += '<h1>' + esc(d.evento) + '</h1>';
-  html += '<p class="sub">' + esc(d.nome) + ', você é nosso convidado.</p>';
-
-  html += '<div class="info"><div class="l">Data</div><div class="v">' +
-          dataBR(d.data) + ' · ' + diaSemana(d.data) + '</div></div>';
-  if (d.local) html += '<div class="info"><div class="l">Local</div><div class="v">' + esc(d.local) + '</div></div>';
-  if (d.prazo) html += '<div class="info"><div class="l">Confirme até</div><div class="v">' + dataBR(d.prazo) + '</div></div>';
-
-  if (d.evento_status && d.evento_status !== 'ativo'){
-    html += '<div class="bad-box">Este evento não está mais recebendo confirmações.</div>';
-    return fechar(html);
+  if (d.status !== 'ativo'){
+    return erro('Este evento não está mais recebendo confirmações.',
+                'Fale com a Luare pelo WhatsApp (96) 98436-2962.');
   }
   if (encerrado){
-    html += '<div class="bad-box">O prazo para confirmar presença encerrou. ' +
-            'Fale com a Luare para verificar sua situação.</div>';
-    return fechar(html);
+    return erro('O prazo para confirmar encerrou.',
+                'Fale com a Luare pelo WhatsApp (96) 98436-2962 para verificar sua situação.');
   }
 
-  if (jaResp){
-    const txt = d.rsvp === 'confirmado'
-      ? 'Sua presença já está confirmada.'
-      : 'Você marcou que não poderá comparecer.';
-    const cls = d.rsvp === 'confirmado' ? 'ok-box' : 'bad-box';
-    html += '<div class="' + cls + '">' + txt + '</div>';
-    html += '<button class="btn p" onclick="verIngresso()">Ver meu ingresso</button>';
-    html += '<div class="space"></div>';
-    html += '<button class="btn g" onclick="responder(\'' +
-            (d.rsvp === 'confirmado' ? 'recusado' : 'confirmado') + '\', 0)">' +
-            (d.rsvp === 'confirmado' ? 'Não poderei mais ir' : 'Quero confirmar presença') +
-            '</button>';
-  } else {
-    var maxAcomp = (d.max_acompanhantes === null || d.max_acompanhantes === undefined) ? 10 : d.max_acompanhantes;
-    html += '<div class="campo"><label>Quantas pessoas vêm com você? (além de você)</label>' +
-            '<select id="acomp">';
-    for (let i = 0; i <= maxAcomp; i++){
-      html += '<option value="' + i + '"' + (i === (d.acompanhantes||0) ? ' selected' : '') + '>' +
-              (i === 0 ? 'Somente eu' : i + (i === 1 ? ' acompanhante' : ' acompanhantes')) +
-              '</option>';
+  let campos = '';
+  for (let i = 1; i <= max; i++){
+    campos += '<div class="campo"><label>Convidado ' + i +
+      ' <span class="ajuda">Deixe em branco se não for usar</span></label>' +
+      '<input id="ac' + i + '" type="text" placeholder="Nome completo" autocomplete="off"></div>';
+  }
+
+  app().innerHTML =
+  '<div class="card fade">' +
+    '<h1>' + esc(d.evento) + '</h1>' +
+    '<p class="sub">Confirme sua presença preenchendo os dados abaixo.</p>' +
+
+    '<div class="info"><div class="l">Data</div><div class="v">' +
+      dataBR(d.data) + ' · ' + diaSemana(d.data) + '</div></div>' +
+    (d.local ? '<div class="info"><div class="l">Local</div><div class="v">' + esc(d.local) + '</div></div>' : '') +
+    (d.prazo ? '<div class="info"><div class="l">Confirme até</div><div class="v">' + dataBR(d.prazo) + '</div></div>' : '') +
+
+    '<div style="height:8px"></div>' +
+
+    '<div class="campo"><label>Seu nome completo</label>' +
+      '<input id="nome" type="text" placeholder="Como está no documento" autocomplete="name"></div>' +
+
+    '<div class="campo"><label>RG ou CPF</label>' +
+      '<input id="doc" type="text" inputmode="numeric" placeholder="Somente números" autocomplete="off"></div>' +
+
+    '<div class="campo"><label>WhatsApp <span class="ajuda">Opcional, para avisos do evento</span></label>' +
+      '<input id="tel" type="tel" inputmode="tel" placeholder="(96) 99999-9999" autocomplete="tel"></div>' +
+
+    '<div style="height:6px"></div>' +
+    '<div class="campo"><label>Seus convidados <span class="ajuda">Você pode trazer até ' + max +
+      (max === 1 ? ' convidado' : ' convidados') + '</span></label></div>' +
+    campos +
+
+    '<div id="msg"></div>' +
+    '<button class="btn p" id="btnConf" onclick="confirmar()">Confirmar presença</button>' +
+    '<div class="space"></div>' +
+    '<button class="btn g" onclick="recusar()">Não poderei comparecer</button>' +
+  '</div>';
+}
+
+function confirmar(){
+  const nome = el('nome').value.trim();
+  const doc = el('doc').value.trim();
+  const tel = el('tel').value.trim();
+  const max = Number(EVENTO.max_acompanhantes || 3);
+  const msg = el('msg');
+
+  if (!nome){ msg.innerHTML = '<div class="bad-box">Informe seu nome completo.</div>'; el('nome').focus(); return; }
+  if (!doc){ msg.innerHTML = '<div class="bad-box">Informe seu RG ou CPF.</div>'; el('doc').focus(); return; }
+  if (doc.replace(/\D/g,'').length < 5){
+    msg.innerHTML = '<div class="bad-box">O RG ou CPF parece curto. Confira os números.</div>'; el('doc').focus(); return;
+  }
+
+  const nomes = [];
+  for (let i = 1; i <= max; i++){
+    const v = el('ac' + i);
+    if (v && v.value.trim()) nomes.push(v.value.trim());
+  }
+
+  el('btnConf').disabled = true;
+  msg.innerHTML = '<div class="spin"></div>';
+
+  rpc('conv_autocadastro', {
+    p_codigo: codigo(),
+    p_nome: nome,
+    p_documento: doc,
+    p_telefone: tel || null,
+    p_acompanhantes: nomes
+  }).then(r => {
+    el('btnConf').disabled = false;
+    if (!r || !r.ok){
+      msg.innerHTML = '<div class="bad-box">' + esc((r && r.erro) || 'Não conseguimos registrar.') + '</div>';
+      return;
     }
-    html += '</select></div>';
-    html += '<button class="btn ok" onclick="responder(\'confirmado\')">Sim, vou comparecer</button>';
-    html += '<div class="space"></div>';
-    html += '<button class="btn bad" onclick="responder(\'recusado\')">Não poderei ir</button>';
+    if (r.ja_existia){
+      msg.innerHTML = '<div class="ok-box">Este documento já estava confirmado — atualizei seus dados.</div>';
+    }
+    mostrarIngresso(r.token);
+  }).catch(() => {
+    el('btnConf').disabled = false;
+    msg.innerHTML = '<div class="bad-box">Falha de conexão. Tente novamente.</div>';
+  });
+}
+
+function recusar(){
+  const nome = el('nome').value.trim();
+  const doc = el('doc').value.trim();
+  if (!nome || !doc){
+    el('msg').innerHTML = '<div class="bad-box">Preencha nome e RG/CPF para registrar que não poderá ir.</div>';
+    return;
   }
-
-  html += '</div>';
-  app().innerHTML = html;
-}
-
-function fechar(html){
-  app().innerHTML = html + '</div>';
-}
-
-function responder(resposta, acomp){
-  const sel = el('acomp');
-  const n = (acomp != null) ? acomp : (sel ? parseInt(sel.value, 10) : 0);
   app().innerHTML = '<div class="spin"></div>';
-  rpc('conv_responder', { p_token: token(), p_resposta: resposta, p_acompanhantes: n })
-    .then(r => {
-      if (!r || !r.ok){ erro((r && r.erro) || 'Não conseguimos registrar sua resposta.'); return; }
-      if (resposta === 'confirmado') verIngresso();
-      else abrir();
-    })
-    .catch(() => erro('Falha de conexão. Tente novamente.'));
+  rpc('conv_autocadastro', {
+    p_codigo: codigo(), p_nome: nome, p_documento: doc,
+    p_telefone: el('tel').value.trim() || null, p_acompanhantes: []
+  }).then(r => {
+    if (!r || !r.ok){ erro((r && r.erro) || 'Não conseguimos registrar.'); return; }
+    rpc('conv_recusar', { p_token: r.token }).then(() => {
+      app().innerHTML = '<div class="card fade"><h1>Tudo bem</h1>' +
+        '<div class="ok-box">Registramos que você não poderá comparecer. ' +
+        'Se mudar de ideia, é só abrir este link de novo até ' + dataBR(EVENTO.prazo) + '.</div></div>';
+    });
+  }).catch(() => erro('Falha de conexão. Tente novamente.'));
 }
 
 /* ============================================================
    TELA 2 — INGRESSO COM QR
    ============================================================ */
-function verIngresso(){
+function mostrarIngresso(tok){
   app().innerHTML = '<div class="spin"></div>';
-  rpc('conv_ingresso', { p_token: token() })
-    .then(d => {
-      if (!d || !d.ok){ erro((d && d.erro) || 'Ingresso indisponível.'); return; }
+  rpc('conv_ingresso', { p_token: tok }).then(d => {
+    if (!d || !d.ok){ erro((d && d.erro) || 'Ingresso indisponível.'); return; }
 
-      const url = location.origin + location.pathname + '?t=' + encodeURIComponent(d.token);
+    const url = location.origin + location.pathname + '?t=' + encodeURIComponent(d.token);
+    const nomes = Array.isArray(d.acompanhantes_nomes) ? d.acompanhantes_nomes : [];
+    const total = 1 + (d.acompanhantes || 0);
 
-      let html = '<div class="card fade">';
-      html += '<h1>Seu ingresso</h1>';
-      html += '<p class="sub">' + esc(d.evento) + ' · ' + dataBR(d.data) + '</p>';
+    let pessoas = '<div class="pessoas"><div class="l">Quem vai (' + total + (total===1?' pessoa':' pessoas') + ')</div><div class="n">';
+    pessoas += '<b>' + esc(d.nome) + '</b>';
+    nomes.forEach(nm => { pessoas += '<br>' + esc(nm); });
+    pessoas += '</div></div>';
 
-      html += '<div class="qrbox"><div id="qrcode"></div></div>';
-      html += '<p class="sub" style="margin-top:10px;font-size:12.5px">' +
-              'Apresente este código na entrada.</p>';
+    let html = '<div class="card fade">';
+    html += '<h1>Seu ingresso</h1>';
+    html += '<p class="sub">' + esc(d.evento) + ' · ' + dataBR(d.data) + '</p>';
+    html += '<div class="qrbox"><div id="qrcode"></div></div>';
+    html += '<p class="sub" style="margin-top:10px;font-size:12.5px">Apresente este código na entrada.</p>';
+    html += pessoas;
+    if (d.documento) html += '<div class="info"><div class="l">Documento</div><div class="v">' + esc(d.documento) + '</div></div>';
+    if (d.mesa) html += '<div class="mesa"><div class="l">Sua mesa</div><div class="v">' + esc(d.mesa) + '</div></div>';
+    if (d.checkin_em) html += '<div class="entrou">✓ Entrada registrada às ' + esc(d.checkin_hora) + '</div>';
+    html += '<div class="space"></div>';
+    html += '<button class="btn g" onclick="window.print()">Salvar / imprimir</button>';
+    html += '</div>';
+    app().innerHTML = html;
 
-      html += '<div class="info"><div class="l">Convidado</div><div class="v">' + esc(d.nome) + '</div></div>';
-      html += '<div class="info"><div class="l">Pessoas</div><div class="v">' +
-              (1 + (d.acompanhantes||0)) + (d.acompanhantes ? ' (' + d.nome + ' + ' + d.acompanhantes + ')' : '') +
-              '</div></div>';
-
-      if (d.mesa){
-        html += '<div class="mesa"><div class="l">Sua mesa</div><div class="v">' + esc(d.mesa) + '</div></div>';
-      } else {
-        html += '<div class="info" style="margin-top:18px"><div class="l">Mesa</div>' +
-                '<div class="v" style="font-weight:400;font-size:14px">Informada na recepção</div></div>';
-      }
-
-      if (d.checkin_em){
-        html += '<div class="entrou">✓ Entrada registrada às ' + esc(d.checkin_hora) + '</div>';
-      }
-
-      html += '<div class="space"></div>';
-      html += '<button class="btn g" onclick="abrir()">Voltar</button>';
-      html += '</div>';
-
-      app().innerHTML = html;
-
-      try{
-        new QRCode(document.getElementById('qrcode'), {
-          text: url, width: 448, height: 448,
-          colorDark: '#1B2A4A', colorLight: '#FFFFFF',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-        const img = document.querySelector('#qrcode img, #qrcode canvas');
-        if (img && img.tagName === 'IMG'){ img.style.width = '224px'; img.style.height = '224px'; }
-      }catch(e){
-        document.getElementById('qrcode').innerHTML =
-          '<p class="sub">Não foi possível desenhar o código. Mostre esta tela na entrada: ' +
-          esc(d.nome) + '</p>';
-      }
-    })
-    .catch(() => erro('Falha de conexão. Tente novamente.'));
+    try{
+      new QRCode(el('qrcode'), {
+        text: url, width: 460, height: 460,
+        colorDark: '#04153E', colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }catch(e){
+      el('qrcode').innerHTML = '<p class="sub">Não foi possível desenhar o código. Mostre esta tela na entrada.</p>';
+    }
+  }).catch(() => erro('Falha de conexão. Tente novamente.'));
 }
 
 /* ============================================================
    INÍCIO
    ============================================================ */
 function abrir(){
-  if (!token()){
+  if (tokenOld()){ mostrarIngresso(tokenOld()); return; }   // link antigo do ingresso
+  if (!codigo()){
     erro('Este link está incompleto.',
-         'Use o link que você recebeu da Luare Eventos para confirmar sua presença.');
+         'Use o link que você recebeu da Luare Eventos.');
     return;
   }
   app().innerHTML = '<div class="spin"></div>';
-  rpc('conv_abrir', { p_token: token() })
+  rpc('conv_evento_publico', { p_codigo: codigo() })
     .then(d => {
       if (!d || !d.ok){ erro((d && d.erro) || 'Link inválido.'); return; }
-      if (d.rsvp === 'confirmado' && d.checkin_em) { verIngresso(); return; }
-      telaConfirmar(d);
+      telaFormulario(d);
     })
     .catch(() => erro('Falha de conexão. Verifique sua internet e tente novamente.'));
 }
