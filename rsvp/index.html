@@ -192,7 +192,7 @@ function telaFormulario(d){
     '<p class="sub">Confirme sua presença preenchendo os dados abaixo.</p>' +
 
     '<div class="info"><div class="l">Data</div><div class="v">' +
-      dataBR(d.data) + ' · ' + diaSemana(d.data) + '</div></div>' +
+      dataBR(d.data) + ' · ' + diaSemana(d.data) + (d.hora ? ' · ' + esc(d.hora) : '') + '</div></div>' +
     (d.local ? '<div class="info"><div class="l">Local</div><div class="v">' + esc(d.local) + '</div></div>' : '') +
     (d.prazo ? '<div class="info"><div class="l">Confirme até</div><div class="v">' + dataBR(d.prazo) + '</div></div>' : '') +
 
@@ -334,7 +334,8 @@ function mostrarIngresso(tok){
 
     let html = '<div class="card fade">';
     html += '<h1>Seu ingresso</h1>';
-    html += '<p class="sub">' + esc(d.evento) + ' · ' + dataBR(d.data) + '</p>';
+    html += '<p class="sub">' + esc(d.evento) + ' · ' + dataBR(d.data) +
+            (d.hora ? ' · ' + esc(d.hora) : '') + '</p>';
     html += '<div class="qrbox"><div id="qrcode"></div></div>';
     html += '<p class="sub" style="margin-top:10px;font-size:12.5px">Apresente este código na entrada.</p>';
     html += pessoas;
