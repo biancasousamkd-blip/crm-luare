@@ -324,6 +324,12 @@ function mostrarIngresso(tok){
   app().innerHTML = '<div class="spin"></div>';
   rpc('conv_ingresso', { p_token: tok }).then(d => {
     if (!d || !d.ok){ erro((d && d.erro) || 'Ingresso indisponível.'); return; }
+    mostrarIngressoHTML(d);
+  }).catch(() => erro('Falha de conexão. Tente novamente.'));
+}
+
+function mostrarIngressoHTML(d){
+  {
 
     const url = location.origin + location.pathname + '?t=' + encodeURIComponent(d.token);
     const nomes = Array.isArray(d.acompanhantes_nomes) ? d.acompanhantes_nomes : [];
@@ -358,16 +364,27 @@ function mostrarIngresso(tok){
     }catch(e){
       el('qrcode').innerHTML = '<p class="sub">Não foi possível desenhar o código. Mostre esta tela na entrada.</p>';
     }
-  }).catch(() => erro('Falha de conexão. Tente novamente.'));
+  }
 }
 
 /* ============================================================
    INÍCIO
    ============================================================ */
 function abrir(){
-  if (tokenOld()){ mostrarIngresso(tokenOld()); return; }   // link antigo do ingresso
+  // link antigo com token do ingresso: tenta mostrar o ingresso e, se o token
+  // não existir mais, cai no formulário do evento aberto (nunca fica travado)
+  if (tokenOld()){
+    app().innerHTML = '<div class="spin"></div>';
+    rpc('conv_ingresso', { p_token: tokenOld() }).then(d => {
+      if (d && d.ok){ mostrarIngressoHTML(d); return; }
+      abrirEvento();   // token inválido: mostra o formulário normal
+    }).catch(() => abrirEvento());
+    return;
+  }
+  abrirEvento();
+}
 
-  // aceita ?c=codigo, #codigo ou o link curto sem nada (abre o evento ativo)
+function abrirEvento(){
   app().innerHTML = '<div class="spin"></div>';
   const carregar = codigo()
     ? rpc('conv_evento_publico', { p_codigo: codigo() })
