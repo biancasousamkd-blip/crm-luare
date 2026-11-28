@@ -51,6 +51,7 @@ h1{
 .btn:disabled{opacity:.45;cursor:default}
 .btn.p{background:var(--navy);color:#fff}
 .btn.g{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.sm{padding:11px;font-size:14px;border-radius:10px}
 .space{height:10px}
 .campo{margin:0 0 15px}
 .campo label{display:block;font-size:12.5px;color:#39415A;margin-bottom:6px;font-weight:600}
@@ -165,6 +166,7 @@ let EVENTO = null;
 
 function telaFormulario(d){
   EVENTO = d;
+  SEM_ACOMP = false;
   const max = (d.max_acompanhantes === null || d.max_acompanhantes === undefined) ? 3 : Number(d.max_acompanhantes);
   const encerrado = d.prazo && new Date() > new Date(d.prazo + 'T23:59:59');
 
@@ -208,13 +210,44 @@ function telaFormulario(d){
     '<div style="height:6px"></div>' +
     '<div class="campo"><label>Seus convidados <span class="ajuda">Você pode trazer até ' + max +
       (max === 1 ? ' convidado' : ' convidados') + '</span></label></div>' +
-    campos +
+    '<div id="blocoAcomp">' +
+      campos +
+      '<button class="btn g sm" id="btnSemAcomp" onclick="semAcompanhante()" style="margin-bottom:16px">' +
+        'Não levarei acompanhante</button>' +
+    '</div>' +
+    '<div id="semAcomp" style="display:none"></div>' +
 
     '<div id="msg"></div>' +
     '<button class="btn p" id="btnConf" onclick="confirmar()">Confirmar presença</button>' +
     '<div class="space"></div>' +
     '<button class="btn g" onclick="recusar()">Não poderei comparecer</button>' +
   '</div>';
+}
+
+/* "Não levarei acompanhante": esconde os campos e marca zero */
+let SEM_ACOMP = false;
+function semAcompanhante(desfazer){
+  SEM_ACOMP = !desfazer;
+  const bloco = el('blocoAcomp');
+  const aviso = el('semAcomp');
+  if (!bloco || !aviso) return;
+
+  if (SEM_ACOMP){
+    for (let i = 1; i <= 10; i++){
+      const c = el('ac' + i);
+      if (c) c.value = '';
+    }
+    bloco.style.display = 'none';
+    aviso.style.display = 'block';
+    aviso.innerHTML = '<div class="ok-box" style="margin-bottom:14px">' +
+      'Confirmado: você vai <b>sozinho(a)</b>, sem acompanhantes.<br>' +
+      '<button class="btn g sm" style="margin-top:9px" onclick="semAcompanhante(true)">' +
+      'Quero levar acompanhante</button></div>';
+  } else {
+    bloco.style.display = 'block';
+    aviso.style.display = 'none';
+    aviso.innerHTML = '';
+  }
 }
 
 function confirmar(){
