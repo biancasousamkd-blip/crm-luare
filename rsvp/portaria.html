@@ -709,6 +709,18 @@ function telaEventoAdmin(id){
       '<div class="kpi"><div class="l">Não vão</div><div class="v">' + rec.length + '</div><div class="s">recusaram</div></div>' +
     '</div>' +
 
+    '<div class="card" style="border:2px solid var(--gold,#C6A15B)">' +
+      '<h3>Link do convite <span class="badge">um só para todos</span></h3>' +
+      '<div style="font-size:12px;word-break:break-all;background:var(--cream,#FBF7F0);padding:11px;border-radius:9px;color:#4A5568;line-height:1.5">' +
+        esc(linkEvento(ev)) + '</div>' +
+      '<div class="note" style="font-size:12px;color:var(--muted,#6B7280);line-height:1.6;margin:10px 0">' +
+        'Mande este link no grupo ou individual. O convidado preenche o <b>nome</b>, o <b>RG/CPF</b> e o nome dos convidados dele (até ' +
+        (ev.max_acompanhantes || 3) + '), e recebe o ingresso com QR na hora.</div>' +
+      '<button class="btn p sm" onclick="copiar(\'' + linkEvento(ev).replace(/'/g,"\\'") + '\')">Copiar link do evento</button>' +
+      '<div class="space"></div>' +
+      '<button class="btn g sm" onclick="enviarWhats(\'\',\'' + linkEvento(ev).replace(/'/g,"\\'") + '\',\'\')">Enviar por WhatsApp</button>' +
+    '</div>' +
+
     '<button class="btn p" style="margin-bottom:8px" onclick="novoConvidado(\'' + id + '\')">＋ Adicionar convidado</button>' +
     '<div class="row" style="margin-bottom:14px">' +
       '<button class="btn g sm" onclick="importarLista(\'' + id + '\')">Importar lista</button>' +
@@ -761,7 +773,14 @@ function salvarConvidado(evId){
 function limiteAcomp(evId){
   const ev = (CACHE[evId] && CACHE[evId].evento) || {};
   const m = ev.max_acompanhantes;
-  return (m === null || m === undefined) ? 10 : Number(m);
+  return (m === null || m === undefined) ? 3 : Number(m);
+}
+
+/* link único do evento: o convidado se cadastra sozinho */
+function linkEvento(ev){
+  if (!ev) return '';
+  const cod = ev.codigo || (ev.id || '').replace(/-/g,'').slice(0,10);
+  return BASE_CONVIDADO + '?c=' + encodeURIComponent(cod);
 }
 
 function editarConvidado(evId, cvId){
@@ -829,9 +848,20 @@ function copiar(txt){
 
 function enviarWhats(tel, link, nome){
   const num = String(tel || '').replace(/\D/g, '');
-  if (!num){ toast('Convidado sem telefone cadastrado.', 'erro'); return; }
+  if (!num){
+    // sem telefone: abre o compartilhamento, e o link pode ir para grupos
+    if (navigator.share){
+      navigator.share({ title: 'Convite LUARE', text: 'Confirme sua presença: ' + link, url: link })
+        .catch(() => {});
+      return;
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent('Confirme sua presença: ' + link), '_blank');
+    return;
+  }
   const full = num.length <= 11 ? '55' + num : num;
-  const msg = 'Olá, ' + (nome || '') + '! Confirme sua presença no evento da Luare Eventos: ' + link;
+  const msg = (nome ? 'Olá, ' + nome + '! ' : '') +
+              'Confirme sua presença no evento da Luare Eventos. ' +
+              'Preencha seu nome, RG/CPF e o nome dos seus convidados: ' + link;
   window.open('https://wa.me/' + full + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
