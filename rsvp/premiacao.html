@@ -135,7 +135,8 @@
         <button class="bt-perigo" id="btFechar" onclick="alternar('votacao', false)">Encerrar</button>
       </div>
       <div class="status st-off" id="stVotacao"><span class="sdot"></span><span>Fechada</span></div>
-      <div class="dica">Enquanto estiver aberta, quem receber o link vota.</div>
+      <div class="dica">Enquanto estiver aberta, quem receber o link vota. Fechar não apaga votos.</div>
+      <div class="linha"><button class="bt-min" onclick="zerar()" style="color:#FF9AA6">Zerar todos os votos</button></div>
     </div>
 
     <div class="sec-tit">Resultado</div>
@@ -302,7 +303,12 @@ async function salvarConfig(){
 
   const linha = cats.map(l=>{
     const i = l.indexOf(':');
-    return i<0 ? {titulo:l} : {titulo:l.slice(0,i).trim(), nomes:l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean)};
+    let titulo = i<0 ? l : l.slice(0,i).trim();
+    const nomes = i<0 ? [] : l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean);
+    // marca categoria de nome livre: basta escrever [livre] no título
+    const livre = /\[\s*livre\s*\]|\(\s*livre\s*\)/i.test(titulo);
+    titulo = titulo.replace(/\[\s*livre\s*\]|\(\s*livre\s*\)/ig, '').trim();
+    return livre ? {titulo, tipo:'livre'} : {titulo, nomes};
   });
 
   try{
@@ -314,6 +320,18 @@ async function salvarConfig(){
       msg.textContent = 'Não consegui salvar: ' + (r.erro||'erro');
     }
   }catch(e){ msg.textContent = 'Não consegui salvar. Verifique a internet.'; }
+}
+
+async function zerar(){
+  if(!PIN) return;
+  if(!confirm('Zerar TODOS os votos já dados? Isso não tem volta.\n\nA configuração das categorias continua.')) return;
+  try{
+    const r = await rpc('prem_zerar', {p_codigo:CODIGO, p_pin:PIN});
+    if(r.ok){
+      alert('Votos zerados. A votação está fechada.');
+      atualizar(); carregaConfig();
+    } else alert('Não consegui zerar: ' + (r.erro||'erro'));
+  }catch(e){ alert('Não consegui zerar. Verifique a internet.'); }
 }
 
 function entrarTelao(){

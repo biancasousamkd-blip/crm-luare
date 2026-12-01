@@ -65,6 +65,16 @@
   }
   .op.sel .nm{color:#fff}
 
+  .livre-in{
+    width:100%;font-family:inherit;font-size:16px;color:var(--creme);
+    background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.14);
+    border-radius:12px;padding:15px 16px;outline:none;
+  }
+  .livre-in:focus{border-color:var(--ouro);background:rgba(176,129,69,.1)}
+  .livre-in::placeholder{color:#5F6D82}
+  .livre-ok{border-color:var(--ouro)!important;background:rgba(176,129,69,.12)!important}
+  .livre-dica{font-size:12px;color:#8A97A9;margin-top:8px;line-height:1.45}
+
   .progresso{
     position:sticky;bottom:0;background:rgba(4,21,62,.97);
     backdrop-filter:blur(8px);border-top:1px solid rgba(176,129,69,.25);
@@ -239,23 +249,45 @@ function desenha(){
       <div class="cat-t">${esc(c.titulo)}</div>
       ${c.descricao ? `<p class="cat-d">${esc(c.descricao)}</p>` : ''}`;
 
-    const ops = document.createElement('div');
-    ops.className = 'opcoes';
+    if (c.tipo === 'livre') {
+      // nome livre: a pessoa digita
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'livre-in';
+      inp.dataset.cat = c.id;
+      inp.placeholder = 'Escreva o nome aqui';
+      inp.maxLength = 60;
+      inp.autocomplete = 'off';
+      inp.oninput = () => {
+        const v = inp.value.trim();
+        if (v.length >= 2) { ESCOLHAS[c.id] = v; inp.classList.add('livre-ok'); }
+        else { delete ESCOLHAS[c.id]; inp.classList.remove('livre-ok'); }
+        atualiza();
+      };
+      const dica = document.createElement('div');
+      dica.className = 'livre-dica';
+      dica.textContent = 'Quem for mais mencionado leva. Escreva do jeito que você chama a pessoa.';
+      sec.appendChild(inp);
+      sec.appendChild(dica);
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'opcoes';
 
-    lista.forEach(k => {
-      const o = document.createElement('div');
-      o.className = 'op';
-      o.dataset.cat = c.id;
-      o.dataset.cand = k.id;
-      o.innerHTML = `<div class="ini">${esc(iniciais(k.nome))}</div>
-        <div class="info"><div class="nm">${esc(k.nome)}</div>
-        ${k.papel ? `<div class="pa">${esc(k.papel)}</div>` : ''}</div>
-        <div class="tick"></div>`;
-      o.onclick = () => escolhe(c.id, k.id, o);
-      ops.appendChild(o);
-    });
+      lista.forEach(k => {
+        const o = document.createElement('div');
+        o.className = 'op';
+        o.dataset.cat = c.id;
+        o.dataset.cand = k.id;
+        o.innerHTML = `<div class="ini">${esc(iniciais(k.nome))}</div>
+          <div class="info"><div class="nm">${esc(k.nome)}</div>
+          ${k.papel ? `<div class="pa">${esc(k.papel)}</div>` : ''}</div>
+          <div class="tick"></div>`;
+        o.onclick = () => escolhe(c.id, k.id, o);
+        ops.appendChild(o);
+      });
+      sec.appendChild(ops);
+    }
 
-    sec.appendChild(ops);
     box.appendChild(sec);
   });
 
@@ -288,8 +320,10 @@ async function enviar(){
   btn.disabled = true; btn.textContent = 'Enviando…';
   $('#msgErro').classList.add('escondido');
 
-  const votos = Object.entries(ESCOLHAS).map(([cat,cand]) =>
-     ({categoria_id:cat, candidato_id:cand}));
+  const votos = Object.entries(ESCOLHAS).map(([cat,val]) =>
+     DADOS.categorias.find(c=>c.id===cat).tipo === 'livre'
+       ? {categoria_id:cat, nome_livre:val}
+       : {categoria_id:cat, candidato_id:val});
 
   try{
     const r = await rpc('prem_registrar', {p_codigo:CODIGO, p_token:TOKEN, p_votos:votos});
