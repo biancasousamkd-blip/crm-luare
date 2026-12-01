@@ -9,6 +9,7 @@ const ROTAS = {
   eventos:      '/rest/v1/cozinha_eventos',
   pratos:       '/rest/v1/cozinha_evento_pratos',
   compras:      '/rest/v1/cozinha_compras',
+  comprasEvento:'/rest/v1/cozinha_compras_evento',
   movimentos:   '/rest/v1/cozinha_movimentos',
   desperdicio:  '/rest/v1/cozinha_desperdicio'
 };
@@ -51,6 +52,7 @@ async function recarregar(col){
   const ordens = {
     fornecedores:'order=nome', insumos:'order=nome', fichas:'order=nome',
     eventos:'order=data.asc', compras:'order=criado.desc',
+    comprasEvento:'order=data_compra.desc',
     movimentos:'order=criado.desc&limit=300', desperdicio:'order=data.desc&limit=300'
   };
   const q = ordens[col] || '';
@@ -299,4 +301,229 @@ async function salvarFornecedor(id){
     obs: $('#forObs').value.trim() || null
   }, id);
   if (r){ fecharModal(); toast('Fornecedor salvo.'); render(); }
+}
+
+/* ============================================================
+   COMPRAS REALIZADAS POR EVENTO
+   Registra o que foi de fato comprado para o evento, guarda o
+   estoque que existia antes, dá entrada no estoque e permite
+   cruzar necessidade x estoque x comprado.
+   ============================================================ */
+
+const comprasDoEvento = evId =>
+  (DB.comprasEvento || []).filter(c => c.cozinha_evento_id === evId);
+
+function totalComprasEvento(evId){
+  return comprasDoEvento(evId).reduce((s,c) => s + num(c.custo_total), 0);
+}
+
+/* necessidade de cada insumo, calculada pelas fichas escaladas */
+function necessidadeDoEvento(evId){
+  const nec = {};
+  (DB.pratos || []).filter(p => p.cozinha_evento_id === evId).forEach(p => {
+    const f = p.ficha_id ? fichaPorId(p.ficha_id) : null;
+    if (!f) return;
+    const rend = num(f.rendimento);
+    if (!rend) return;
+    const vezes = num(p.porcoes) / rend;
+    (DB.itens || []).filter(i => i.ficha_id === f.id).forEach(i => {
+      if (!i.insumo_id) return;
+      const ins = insumoPorId(i.insumo_id);
+      if (!nec[i.insumo_id]) nec[i.insumo_id] = {
+        insumo_id: i.insumo_id,
+        nome: (ins && ins.nome) || i.descricao || 'Item',
+        unidade: (ins && ins.unidade) || i.unidade || '',
+        total: 0
+      };
+      nec[i.insumo_id].total += num(i.quantidade) * vezes;
+    });
+  });
+  return nec;
+}
+
+/* cruza: necessidade da ficha x o que já havia x o que foi comprado */
+function conferenciaDoEvento(evId){
+  const nec = necessidadeDoEvento(evId);
+  const compras = comprasDoEvento(evId);
+
+  const linhas = [];
+  // 1) insumos que a ficha pede
+  Object.values(nec).forEach(n => {
+    const ins = insumoPorId(n.insumo_id);
+    const comprado = compras.filter(c => c.insumo_id === n.insumo_id)
+                            .reduce((s,c) => s + num(c.quantidade), 0);
+    const estoqueAgora = ins ? num(ins.estoque) : 0;
+    // estoque que havia antes = estoque de hoje - o que entrou dessas compras
+    const tinhaAntes = estoqueAgora - comprado;
+    linhas.push({
+      insumo_id: n.insumo_id, nome: n.nome, unidade: n.unidade,
+      necessidade: n.total, tinhaAntes, comprado,
+      falta: Math.max(0, n.total - tinhaAntes - comprado)
+    });
+  });
+
+  // 2) o que foi comprado e não estava na ficha (extras)
+  compras.forEach(c => {
+    if (c.insumo_id && nec[c.insumo_id]) return;
+    const chave = c.insumo_id || ('x:' + (c.nome || '').toLowerCase());
+    if (linhas.some(l => l.chave === chave)) return;
+    linhas.push({
+      chave, insumo_id: c.insumo_id, nome: c.nome, unidade: c.unidade,
+      necessidade: 0, tinhaAntes: 0, comprado: 0, falta: 0, extra: true
+    });
+    // soma compras do mesmo item avulso
+    linhas[linhas.length - 1].comprado = compras
+      .filter(x => (x.insumo_id || ('x:' + (x.nome || '').toLowerCase())) === chave)
+      .reduce((s,x) => s + num(x.quantidade), 0);
+  });
+
+  return linhas.sort((a,b) => a.nome.localeCompare(b.nome));
+}
+
+/* ---------- tela: lançar compra do evento ---------- */
+function modalCompraEvento(evId, compraId){
+  if (!exigirEdicao()) return;
+  const c = compraId ? (DB.comprasEvento||[]).find(x => x.id === compraId) : null;
+  const insumos = (DB.insumos||[]).filter(i => i.ativo !== false).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const fornecedores = (DB.fornecedores||[]).filter(f => f.ativo !== false).sort((a,b)=>a.nome.localeCompare(b.nome));
+
+  const optsIns = ['<option value="">— item avulso (digitar nome) —</option>']
+    .concat(insumos.map(i => `<option value="${i.id}" ${c&&c.insumo_id===i.id?'selected':''}>${esc(i.nome)} (${qtd(i.estoque)} ${esc(i.unidade||'')})</option>`))
+    .join('');
+  const optsForn = ['<option value="">— não informado —</option>']
+    .concat(fornecedores.map(f => `<option value="${f.id}" ${c&&c.fornecedor_id===f.id?'selected':''}>${esc(f.nome)}</option>`))
+    .join('');
+
+  modal(`<h3>${c ? 'Editar' : 'Lançar'} compra do evento</h3>
+    <div class="campo"><label>Insumo</label><select id="ceIns" onchange="sugereUnidadePreco()">${optsIns}</select></div>
+    <div class="campo"><label>Nome do item</label><input id="ceNome" placeholder="Ex.: Carvão, gelo, gás" value="${esc(c?c.nome:'')}"></div>
+    <div class="duo">
+      <div class="campo"><label>Quantidade</label><input id="ceQtd" inputmode="decimal" placeholder="0" value="${c?num(c.quantidade):''}"></div>
+      <div class="campo"><label>Unidade</label><input id="ceUn" placeholder="kg" value="${esc(c?(c.unidade||''):'')}"></div>
+    </div>
+    <div class="duo">
+      <div class="campo"><label>Preço unitário (R$)</label><input id="ceUnit" inputmode="decimal" placeholder="0,00" value="${c?num(c.custo_unitario):''}" oninput="calcTotalCompra()"></div>
+      <div class="campo"><label>Total (R$)</label><input id="ceTotal" inputmode="decimal" placeholder="0,00" value="${c?num(c.custo_total):''}" oninput="this.dataset.manual=1"></div>
+    </div>
+    <div class="duo">
+      <div class="campo"><label>Data da compra</label><input id="ceData" type="date" value="${c?c.data_compra:hoje()}"></div>
+      <div class="campo"><label>Forma de pagamento</label><select id="cePag">
+        ${['PIX','Dinheiro','Cartão de débito','Cartão de crédito','Boleto','Transferência'].map(p=>`<option value="${p}" ${c&&c.forma_pagamento===p?'selected':''}>${p}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="duo">
+      <div class="campo"><label>Fornecedor</label><select id="ceForn">${optsForn}</select></div>
+      <div class="campo"><label>Ou local da compra</label><input id="ceLocal" placeholder="Mercado, feira..." value="${esc(c?(c.local_compra||''):'')}"></div>
+    </div>
+    <div class="campo"><label>Observação</label><input id="ceObs" placeholder="opcional" value="${esc(c?(c.obs||''):'')}"></div>
+    <div class="nota">Ao lançar, a quantidade entra no <b>estoque</b> e o custo no total do evento.</div>
+    <div class="acts">
+      <button class="btn g" onclick="fecharModal()">Cancelar</button>
+      <button class="btn p" onclick="salvarCompraEvento('${evId}'${compraId?`,'${compraId}'`:''})">${c?'Salvar':'Lançar'}</button>
+    </div>`);
+}
+
+function sugereUnidadePreco(){
+  const id = $('#ceIns').value;
+  if (!id) return;
+  const i = insumoPorId(id);
+  if (!i) return;
+  if (!$('#ceUn').value) $('#ceUn').value = i.unidade || '';
+  if (!$('#ceUnit').value) $('#ceUnit').value = num(i.preco) || '';
+  if (!$('#ceNome').value) $('#ceNome').value = i.nome || '';
+  calcTotalCompra();
+}
+
+function calcTotalCompra(){
+  const u = num($('#ceUnit').value);
+  const q = num($('#ceQtd').value);
+  const campo = $('#ceTotal');
+  if (campo && !campo.dataset.manual && u && q){
+    campo.value = Math.round(u * q * 100) / 100;
+  }
+}
+
+function atualizarTotalCompra(){
+  const q = num($('#ceQtd').value), u = num($('#ceUnit').value), t = num($('#ceTotal').value);
+  if (!t && q && u) $('#ceTotal').value = Math.round(q*u*100)/100;
+}
+
+async function salvarCompraEvento(evId, compraId){
+  const insumoId = $('#ceIns').value || null;
+  const ins = insumoId ? insumoPorId(insumoId) : null;
+  const nome = ($('#ceNome').value || '').trim() || (ins && ins.nome) || '';
+  if (!nome){ toast('Diga o nome do item.', true); return; }
+  const q = num($('#ceQtd').value);
+  if (!q || q <= 0){ toast('Informe a quantidade.', true); return; }
+  const unit = num($('#ceUnit').value);
+  let total = num($('#ceTotal').value);
+  if (!total) total = Math.round(q * unit * 100) / 100;
+
+  const dados = {
+    cozinha_evento_id: evId,
+    insumo_id: insumoId,
+    nome,
+    quantidade: q,
+    unidade: ($('#ceUn').value || '').trim() || (ins && ins.unidade) || null,
+    custo_unitario: unit,
+    custo_total: total,
+    fornecedor_id: $('#ceForn').value || null,
+    local_compra: ($('#ceLocal').value || '').trim() || null,
+    data_compra: $('#ceData').value || hoje(),
+    forma_pagamento: $('#cePag').value || null,
+    obs: ($('#ceObs').value || '').trim() || null
+  };
+
+  try{
+    if (compraId){
+      const antiga = (DB.comprasEvento||[]).find(x => x.id === compraId);
+      // devolve ao estoque o que havia entrado, para relançar com o novo valor
+      if (antiga && antiga.insumo_id){
+        const i2 = insumoPorId(antiga.insumo_id);
+        if (i2) await patch(ROTAS.insumos, i2.id, { estoque: Math.round((num(i2.estoque) - num(antiga.quantidade)) * 1000) / 1000 });
+      }
+      await patch(ROTAS.comprasEvento, compraId, dados);
+    } else {
+      if (ins) dados.estoque_antes = num(ins.estoque);
+      await post(ROTAS.comprasEvento, dados);
+    }
+
+    // entrada no estoque
+    if (insumoId){
+      const atual = insumoPorId(insumoId);
+      if (atual){
+        const novo = num(atual.estoque) + q;
+        await patch(ROTAS.insumos, insumoId, { estoque: Math.round(novo * 1000) / 1000 });
+        await post(ROTAS.movimentos, {
+          insumo_id: insumoId, tipo:'entrada', quantidade:q,
+          custo_unitario: unit, cozinha_evento_id: evId,
+          obs:'Compra do evento — ' + nome
+        });
+      }
+    }
+
+    fecharModal();
+    await recarregar('comprasEvento');
+    await recarregar('insumos');
+    toast(compraId ? 'Compra atualizada.' : 'Compra lançada no estoque.');
+    abrirEvento(evId);
+  }catch(e){ toast('Não gravou: ' + e.message, true); }
+}
+
+async function apagarCompraEvento(compraId, evId){
+  if (!confirm('Apagar esta compra? A quantidade sai do estoque de volta.')) return;
+  const c = (DB.comprasEvento||[]).find(x => x.id === compraId);
+  try{
+    if (c && c.insumo_id){
+      const ins = insumoPorId(c.insumo_id);
+      if (ins) await patch(ROTAS.insumos, ins.id, {
+        estoque: Math.round((num(ins.estoque) - num(c.quantidade)) * 1000) / 1000
+      });
+    }
+    await del(ROTAS.comprasEvento, compraId);
+    await recarregar('comprasEvento');
+    await recarregar('insumos');
+    toast('Compra apagada.');
+    abrirEvento(evId);
+  }catch(e){ toast('Não apagou: ' + e.message, true); }
 }

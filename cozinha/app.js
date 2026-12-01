@@ -131,7 +131,7 @@ async function carregarPerfil(id){
 /* ---------- carregar tudo ---------- */
 async function carregarDados(){
   const [
-    fornecedores, insumos, fichas, itens, eventos, pratos, compras, movs, desperdicio, perfis
+    fornecedores, insumos, fichas, itens, eventos, pratos, compras, comprasEvento, movs, desperdicio, perfis
   ] = await Promise.all([
     get('/rest/v1/cozinha_fornecedores', 'select=*&order=nome'),
     get('/rest/v1/cozinha_insumos', 'select=*&order=nome'),
@@ -140,20 +140,22 @@ async function carregarDados(){
     get('/rest/v1/cozinha_eventos', 'select=*&order=data.asc'),
     get('/rest/v1/cozinha_evento_pratos', 'select=*'),
     get('/rest/v1/cozinha_compras', 'select=*&order=criado.desc'),
+    get('/rest/v1/cozinha_compras_evento', 'select=*&order=data_compra.desc'),
     get('/rest/v1/cozinha_movimentos', 'select=*&order=criado.desc&limit=300'),
     get('/rest/v1/cozinha_desperdicio', 'select=*&order=data.desc&limit=300'),
     PERM.admin ? get('/rest/v1/perfis', 'select=id,nome,cargo,papel&order=nome') : Promise.resolve([])
   ]);
-  DB.fornecedores = fornecedores || [];
-  DB.insumos      = insumos || [];
-  DB.fichas       = fichas || [];
-  DB.itens        = itens || [];
-  DB.eventos      = eventos || [];
-  DB.pratos       = pratos || [];
-  DB.compras      = compras || [];
-  DB.movimentos   = movs || [];
-  DB.desperdicio  = desperdicio || [];
-  DB.perfis       = perfis || [];
+  DB.fornecedores  = fornecedores || [];
+  DB.insumos       = insumos || [];
+  DB.fichas        = fichas || [];
+  DB.itens         = itens || [];
+  DB.eventos       = eventos || [];
+  DB.pratos        = pratos || [];
+  DB.compras       = compras || [];
+  DB.comprasEvento = comprasEvento || [];
+  DB.movimentos    = movs || [];
+  DB.desperdicio   = desperdicio || [];
+  DB.perfis        = perfis || [];
 }
 
 /* ---------- cálculos centrais ---------- */

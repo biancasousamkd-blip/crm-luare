@@ -170,7 +170,8 @@ function telaEvento(){
       ${ev.status==='cancelado'?' · <span class="tag bad">cancelado</span>':''}</div>
     <div class="sep"></div>
     <div class="kpis" style="margin:0">
-      <div class="kpi"><div class="l">Custo da comida</div><div class="v">${moeda(custo.total)}</div><div class="s">${custo.linhas} prato${custo.linhas===1?'':'s'}</div></div>
+      <div class="kpi"><div class="l">Custo da comida (ficha)</div><div class="v">${moeda(custo.total)}</div><div class="s">${custo.linhas} prato${custo.linhas===1?'':'s'}</div></div>
+      <div class="kpi"><div class="l">Comprado de fato</div><div class="v">${moeda(totalComprasEvento(ev.id))}</div><div class="s">${comprasDoEvento(ev.id).length} compra${comprasDoEvento(ev.id).length===1?'':'s'}</div></div>
       <div class="kpi"><div class="l">Custo por convidado</div><div class="v">${moeda(custoPrato)}</div><div class="s">${custo.porcao?qtd(custo.porcao)+' porções':'sem escala'}</div></div>
     </div>
   </div>`);
@@ -209,6 +210,41 @@ function telaEvento(){
       ${compras.some(c=>c.comprado)?'':''}
     </div>`:''}
     ${PERM.pode_editar&&compras.length?`<button class="btn g full sm" style="margin-top:8px" onclick="modalEntradaCompras('${ev.id}')">Dar entrada no estoque das compras</button>`:''}
+  </div>`);
+
+  html.push(`<div class="card"><h3>Compras do evento <span class="mini">${comprasDoEvento(ev.id).length}</span></h3>
+    ${(() => {
+      const ce = comprasDoEvento(ev.id);
+      if (!ce.length) return `<div class="vazio"><b>Nenhuma compra lançada</b>Registre aqui o que foi comprado para este evento — o sistema dá entrada no estoque e cruza com o que já havia.</div>`;
+      const tot = ce.reduce((s,c)=>s+num(c.custo_total),0);
+      return `<div class="lista">` + ce.map(c => `<div class="item" onclick="modalCompraEvento('${ev.id}','${c.id}')">
+        <div class="ic" style="background:#E4F2EA;color:var(--ok)">⛬</div>
+        <div class="tx"><b>${esc(c.nome)}</b>
+          <span>${qtd(c.quantidade)} ${esc(c.unidade||'')} · ${dataBR(c.data_compra)} · ${esc(c.forma_pagamento||'—')}${c.local_compra?' · '+esc(c.local_compra):''}</span></div>
+        <div class="vl">${moeda(c.custo_total)}</div>
+      </div>`).join('') + `</div>
+      <div class="nota">Gasto real em compras: <b>${moeda(tot)}</b></div>`;
+    })()}
+    ${PERM.pode_editar?`<button class="btn p full" style="margin-top:10px" onclick="modalCompraEvento('${ev.id}')">＋ Lançar compra</button>`:''}
+  </div>`);
+
+  html.push(`<div class="card"><h3>Conferência: ficha × estoque × compras</h3>
+    ${(() => {
+      const conf = conferenciaDoEvento(ev.id);
+      if (!conf.length) return `<div class="vazio"><b>Sem o que comparar</b>Escale os pratos para o sistema saber quanto o evento precisa.</div>`;
+      const pend = conf.filter(l => l.falta > 0.0001);
+      return `<table><thead><tr><th>Item</th><th class="right">Precisa</th><th class="right">Tinha</th><th class="right">Comprou</th><th class="right">Falta</th></tr></thead><tbody>` +
+        conf.map(l => `<tr>
+          <td><b>${esc(l.nome)}</b>${l.extra?'<div class="nota">extra</div>':''}</td>
+          <td class="right">${l.necessidade ? qtd(l.necessidade) : '—'}</td>
+          <td class="right">${qtd(Math.max(0,l.tinhaAntes))}</td>
+          <td class="right">${qtd(l.comprado)}</td>
+          <td class="right" style="${l.falta>0.0001?'color:var(--bad);font-weight:700':''}">${l.falta>0.0001?qtd(l.falta):'✓'}</td>
+        </tr>`).join('') + `</tbody></table>
+        <div class="nota" style="margin-top:8px">${pend.length
+          ? `<b>${pend.length}</b> item(ns) ainda faltam comprar para este evento.`
+          : 'Tudo o que a ficha pede está coberto por estoque ou compra.'}</div>`;
+    })()}
   </div>`);
 
   html.push(`<div class="card"><h3>Observações da produção</h3>
