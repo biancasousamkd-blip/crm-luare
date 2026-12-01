@@ -255,7 +255,7 @@ function desenha(){
       inp.type = 'text';
       inp.className = 'livre-in';
       inp.dataset.cat = c.id;
-      inp.placeholder = 'Escreva o nome aqui';
+      inp.placeholder = (c.criterio && /nome/i.test(c.criterio)) ? 'Escreva o nome' : 'Escreva aqui';
       inp.maxLength = 60;
       inp.autocomplete = 'off';
       inp.oninput = () => {
@@ -266,7 +266,9 @@ function desenha(){
       };
       const dica = document.createElement('div');
       dica.className = 'livre-dica';
-      dica.textContent = 'Quem for mais mencionado leva. Escreva do jeito que você chama a pessoa.';
+      dica.textContent = (c.criterio && c.criterio.trim())
+        ? c.criterio
+        : 'Quem for mais mencionado leva. Escreva do jeito que você chama a pessoa.';
       sec.appendChild(inp);
       sec.appendChild(dica);
     } else {
