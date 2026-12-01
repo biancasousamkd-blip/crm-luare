@@ -10,6 +10,7 @@ const ROTAS = {
   pratos:       '/rest/v1/cozinha_evento_pratos',
   compras:      '/rest/v1/cozinha_compras',
   comprasEvento:'/rest/v1/cozinha_compras_evento',
+  equipeEvento: '/rest/v1/cozinha_equipe_evento',
   movimentos:   '/rest/v1/cozinha_movimentos',
   desperdicio:  '/rest/v1/cozinha_desperdicio'
 };
@@ -53,6 +54,7 @@ async function recarregar(col){
     fornecedores:'order=nome', insumos:'order=nome', fichas:'order=nome',
     eventos:'order=data.asc', compras:'order=criado.desc',
     comprasEvento:'order=data_compra.desc',
+    equipeEvento:'order=criado.asc',
     movimentos:'order=criado.desc&limit=300', desperdicio:'order=data.desc&limit=300'
   };
   const q = ordens[col] || '';
@@ -524,6 +526,96 @@ async function apagarCompraEvento(compraId, evId){
     await recarregar('comprasEvento');
     await recarregar('insumos');
     toast('Compra apagada.');
+    abrirEvento(evId);
+  }catch(e){ toast('Não apagou: ' + e.message, true); }
+}
+
+/* ============================================================
+   MÃO DE OBRA DO EVENTO + BALANÇO TOTAL
+   Quem trabalhou na execução, com função e custo.
+   O balanço soma compras reais + mão de obra.
+   ============================================================ */
+
+const equipeDoEvento = evId =>
+  (DB.equipeEvento || []).filter(p => p.cozinha_evento_id === evId);
+
+function totalEquipeEvento(evId){
+  return equipeDoEvento(evId).reduce((s,p) => s + num(p.valor), 0);
+}
+
+/* balanço completo: o que a ficha estima x o que saiu de verdade */
+function balancoEvento(evId){
+  const ficha   = custoEvento(evId).total;
+  const compras = totalComprasEvento(evId);
+  const equipe  = totalEquipeEvento(evId);
+  const ev      = (DB.eventos || []).find(e => e.id === evId);
+  const convidados = num(ev && ev.convidados);
+  const real = compras + equipe;
+  return {
+    ficha, compras, equipe, real,
+    convidados,
+    porConvidado: convidados ? real / convidados : 0,
+    diferenca: real - ficha
+  };
+}
+
+/* ---------- modal: lançar pessoa na equipe ---------- */
+function modalEquipeEvento(evId, pessoaId){
+  if (!exigirEdicao()) return;
+  const p = pessoaId ? (DB.equipeEvento||[]).find(x => x.id === pessoaId) : null;
+  const funcoes = ['Cozinheira(o)','Auxiliar de cozinha','Garçom','Garçonete','Bartender',
+    'Recepcionista','Segurança','Limpeza','DJ','Fotógrafo','Cerimonialista','Montagem','Outros'];
+  const optsFun = funcoes.map(f => `<option value="${f}" ${p&&p.funcao===f?'selected':''}>${f}</option>`).join('');
+
+  modal(`<h3>${p ? 'Editar' : 'Adicionar'} profissional</h3>
+    <div class="campo"><label>Nome</label><input id="eqNome" placeholder="Nome de quem trabalhou" value="${esc(p?p.nome:'')}"></div>
+    <div class="campo"><label>Função</label><select id="eqFun">${optsFun}</select></div>
+    <div class="duo">
+      <div class="campo"><label>Valor pago (R$)</label><input id="eqValor" inputmode="decimal" placeholder="0,00" value="${p?num(p.valor):''}"></div>
+      <div class="campo"><label>Data do pagamento</label><input id="eqData" type="date" value="${esc(p?(p.data_pagamento||''):'')}"></div>
+    </div>
+    <div class="duo">
+      <div class="campo"><label>Forma de pagamento</label><select id="eqPag">
+        ${['PIX','Dinheiro','Cartão','Transferência','A combinar'].map(x=>`<option value="${x}" ${p&&p.forma_pagamento===x?'selected':''}>${x}</option>`).join('')}
+      </select></div>
+      <div class="campo"><label>Telefone</label><input id="eqTel" placeholder="opcional" value="${esc(p?(p.telefone||''):'')}"></div>
+    </div>
+    <div class="campo"><label>Observação</label><input id="eqObs" placeholder="opcional" value="${esc(p?(p.obs||''):'')}"></div>
+    <div class="acts">
+      <button class="btn g" onclick="fecharModal()">Cancelar</button>
+      <button class="btn p" onclick="salvarEquipeEvento('${evId}'${pessoaId?`,'${pessoaId}'`:''})">${p?'Salvar':'Adicionar'}</button>
+    </div>`);
+}
+
+async function salvarEquipeEvento(evId, pessoaId){
+  const nome = ($('#eqNome').value || '').trim();
+  if (!nome){ toast('Diga o nome de quem trabalhou.', true); return; }
+  const dados = {
+    cozinha_evento_id: evId,
+    nome,
+    funcao: $('#eqFun').value || null,
+    valor: num($('#eqValor').value),
+    data_pagamento: $('#eqData').value || null,
+    forma_pagamento: $('#eqPag').value || null,
+    telefone: ($('#eqTel').value || '').trim() || null,
+    obs: ($('#eqObs').value || '').trim() || null
+  };
+  try{
+    if (pessoaId) await patch(ROTAS.equipeEvento, pessoaId, dados);
+    else          await post(ROTAS.equipeEvento, dados);
+    fecharModal();
+    await recarregar('equipeEvento');
+    toast(pessoaId ? 'Profissional atualizado.' : 'Profissional lançado.');
+    abrirEvento(evId);
+  }catch(e){ toast('Não gravou: ' + e.message, true); }
+}
+
+async function apagarEquipeEvento(pessoaId, evId){
+  if (!confirm('Apagar este profissional do evento?')) return;
+  try{
+    await del(ROTAS.equipeEvento, pessoaId);
+    await recarregar('equipeEvento');
+    toast('Profissional removido.');
     abrirEvento(evId);
   }catch(e){ toast('Não apagou: ' + e.message, true); }
 }

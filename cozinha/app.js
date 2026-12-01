@@ -130,8 +130,10 @@ async function carregarPerfil(id){
 
 /* ---------- carregar tudo ---------- */
 async function carregarDados(){
+  // fecha sozinho o que já passou da data (nunca apaga nada)
+  try { await api('/rest/v1/rpc/cozinha_fechar_eventos_passados', { method:'POST', body:'{}' }); } catch(e){}
   const [
-    fornecedores, insumos, fichas, itens, eventos, pratos, compras, comprasEvento, movs, desperdicio, perfis
+    fornecedores, insumos, fichas, itens, eventos, pratos, compras, comprasEvento, equipeEvento, movs, desperdicio, perfis
   ] = await Promise.all([
     get('/rest/v1/cozinha_fornecedores', 'select=*&order=nome'),
     get('/rest/v1/cozinha_insumos', 'select=*&order=nome'),
@@ -141,6 +143,7 @@ async function carregarDados(){
     get('/rest/v1/cozinha_evento_pratos', 'select=*'),
     get('/rest/v1/cozinha_compras', 'select=*&order=criado.desc'),
     get('/rest/v1/cozinha_compras_evento', 'select=*&order=data_compra.desc'),
+    get('/rest/v1/cozinha_equipe_evento', 'select=*&order=criado.asc'),
     get('/rest/v1/cozinha_movimentos', 'select=*&order=criado.desc&limit=300'),
     get('/rest/v1/cozinha_desperdicio', 'select=*&order=data.desc&limit=300'),
     PERM.admin ? get('/rest/v1/perfis', 'select=id,nome,cargo,papel&order=nome') : Promise.resolve([])
@@ -153,6 +156,7 @@ async function carregarDados(){
   DB.pratos        = pratos || [];
   DB.compras       = compras || [];
   DB.comprasEvento = comprasEvento || [];
+  DB.equipeEvento  = equipeEvento || [];
   DB.movimentos    = movs || [];
   DB.desperdicio   = desperdicio || [];
   DB.perfis        = perfis || [];

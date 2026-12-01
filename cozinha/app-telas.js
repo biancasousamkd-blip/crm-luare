@@ -124,29 +124,51 @@ function telaPainel(){
 }
 
 /* ============================ EVENTOS ============================ */
+let EV_FILTRO = 'todos';
+
 function telaEventos(){
   const hojeIso = hoje();
-  const futuros = (DB.eventos||[]).filter(e => e.data >= hojeIso && e.status !== 'cancelado')
-                    .sort((a,b)=>a.data.localeCompare(b.data));
-  const passados = (DB.eventos||[]).filter(e => e.data && e.data < hojeIso && e.status !== 'cancelado')
-                    .sort((a,b)=>b.data.localeCompare(a.data)).slice(0,10);
+  const todos = (DB.eventos||[]).filter(e => e.status !== 'cancelado');
+  const futuros = todos.filter(e => e.data >= hojeIso).sort((a,b)=>a.data.localeCompare(b.data));
+  const passados = todos.filter(e => e.data && e.data < hojeIso).sort((a,b)=>b.data.localeCompare(a.data));
+  // NENHUM evento é descartado: o histórico fica inteiro para balanço.
+  const totalPassados = passados.length;
 
   const linha = e => {
     const c = custoEvento(e.id);
+    const comprado = totalComprasEvento(e.id);
+    const maoObra = totalEquipeEvento(e.id);
+    const gasto = comprado + maoObra;
+    const qtdCompras = comprasDoEvento(e.id).length;
+    const qtdEquipe = equipeDoEvento(e.id).length;
     return `<div class="item" onclick="abrirEvento('${e.id}')">
       <div class="ic">${diaSemana(e.data)}</div>
       <div class="tx"><b>${dataBR(e.data)} · ${esc(e.nome||'Evento')}</b>
-        <span>${e.convidados} convidados · ${esc(e.tipo_evento||'—')}${c.linhas?' · '+c.linhas+' prato'+(c.linhas>1?'s':''):''}</span></div>
-      <div class="vl">${c.total?moeda(c.total):'<span class="tag off">sem pratos</span>'}</div>
+        <span>${e.convidados} convidados · ${esc(e.tipo_evento||'—')}${c.linhas?' · '+c.linhas+' prato'+(c.linhas>1?'s':''):''}${qtdCompras?' · '+qtdCompras+' compra'+(qtdCompras>1?'s':''):''}${qtdEquipe?' · '+qtdEquipe+' prof.':''}</span></div>
+      <div class="vl">${gasto ? moeda(gasto) : (c.total?moeda(c.total):'<span class="tag off">sem pratos</span>')}
+        ${gasto?`<div class="nota" style="text-align:right">total gasto</div>`:''}</div>
     </div>`;
   };
 
-  return `<div class="card"><h3>Próximos eventos <span class="mini">${futuros.length}</span></h3>
+  const mostrarFuturos = EV_FILTRO === 'todos' || EV_FILTRO === 'proximos';
+  const mostrarPassados = EV_FILTRO === 'todos' || EV_FILTRO === 'realizados';
+
+  return `<div class="card">
+    <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px">
+      <button class="btn sm ${EV_FILTRO==='todos'?'p':'g'}" onclick="EV_FILTRO='todos';render()">Todos</button>
+      <button class="btn sm ${EV_FILTRO==='proximos'?'p':'g'}" onclick="EV_FILTRO='proximos';render()">Próximos (${futuros.length})</button>
+      <button class="btn sm ${EV_FILTRO==='realizados'?'p':'g'}" onclick="EV_FILTRO='realizados';render()">Realizados (${totalPassados})</button>
+    </div>
+    ${EV_FILTRO==='realizados'?`<div class="nota">Histórico completo — todos os eventos já realizados ficam guardados para balanço.</div>`:''}
+  </div>
+  ${mostrarFuturos?`<div class="card"><h3>Próximos eventos <span class="mini">${futuros.length}</span></h3>
     ${futuros.length ? `<div class="lista">${futuros.map(linha).join('')}</div>`
       : `<div class="vazio"><b>Nenhum evento futuro</b>Os eventos fechados no CRM de vendas aparecem aqui automaticamente.</div>`}
-  </div>
-  ${passados.length ? `<div class="card"><h3>Realizados <span class="mini">últimos 10</span></h3>
-    <div class="lista">${passados.map(linha).join('')}</div></div>` : ''}`;
+  </div>`:''}
+  ${mostrarPassados?`<div class="card"><h3>Realizados <span class="mini">${totalPassados} evento${totalPassados===1?'':'s'} no histórico</span></h3>
+    ${passados.length ? `<div class="lista">${passados.map(linha).join('')}</div>`
+      : `<div class="vazio"><b>Nenhum evento realizado ainda</b>Quando um evento passar da data, ele vem para cá e fica guardado.</div>`}
+  </div>`:''}`;
 }
 
 function telasEvento(){
@@ -163,17 +185,50 @@ function telaEvento(){
   const totalCompras = compras.reduce((s,c)=>s+num(c.custo_estimado),0);
 
   const html = [];
+  const bal = balancoEvento(ev.id);
+  const equipe = equipeDoEvento(ev.id);
+
   html.push(`<div class="card">
     <button class="btn g sm" onclick="ir('eventos')" style="margin-bottom:12px">← Eventos</button>
     <h3>${esc(ev.nome||'Evento')}</h3>
     <div class="nota">${dataBR(ev.data)} (${diaSemana(ev.data)}) · ${ev.convidados} convidados · ${esc(ev.tipo_evento||'—')}
-      ${ev.status==='cancelado'?' · <span class="tag bad">cancelado</span>':''}</div>
+      ${ev.status==='cancelado'?' · <span class="tag bad">cancelado</span>':''}
+      ${ev.status==='realizado'?' · <span class="tag">realizado</span>':''}</div>
     <div class="sep"></div>
     <div class="kpis" style="margin:0">
-      <div class="kpi"><div class="l">Custo da comida (ficha)</div><div class="v">${moeda(custo.total)}</div><div class="s">${custo.linhas} prato${custo.linhas===1?'':'s'}</div></div>
-      <div class="kpi"><div class="l">Comprado de fato</div><div class="v">${moeda(totalComprasEvento(ev.id))}</div><div class="s">${comprasDoEvento(ev.id).length} compra${comprasDoEvento(ev.id).length===1?'':'s'}</div></div>
-      <div class="kpi"><div class="l">Custo por convidado</div><div class="v">${moeda(custoPrato)}</div><div class="s">${custo.porcao?qtd(custo.porcao)+' porções':'sem escala'}</div></div>
+      <div class="kpi"><div class="l">Gasto total do evento</div><div class="v">${moeda(bal.real)}</div><div class="s">compras + mão de obra</div></div>
+      <div class="kpi"><div class="l">Custo por convidado</div><div class="v">${moeda(bal.porConvidado)}</div><div class="s">${bal.convidados} convidados</div></div>
     </div>
+  </div>`);
+
+  html.push(`<div class="card"><h3>Balanço do evento</h3>
+    <table><tbody>
+      <tr><td>Compras de insumos</td><td class="right"><b>${moeda(bal.compras)}</b></td>
+        <td class="right nota">${comprasDoEvento(ev.id).length} lançamento${comprasDoEvento(ev.id).length===1?'':'s'}</td></tr>
+      <tr><td>Mão de obra</td><td class="right"><b>${moeda(bal.equipe)}</b></td>
+        <td class="right nota">${equipe.length} pessoa${equipe.length===1?'':'s'}</td></tr>
+      <tr style="border-top:2px solid var(--line)"><td><b>Total gasto</b></td>
+        <td class="right"><b style="font-size:16px">${moeda(bal.real)}</b></td><td></td></tr>
+      <tr><td>Estimado pela ficha</td><td class="right nota">${moeda(bal.ficha)}</td>
+        <td class="right nota">${bal.diferenca===0?'igual':(bal.diferenca>0?'+'+moeda(bal.diferenca):moeda(bal.diferenca))}</td></tr>
+    </tbody></table>
+    ${bal.real && bal.ficha && bal.compras ? `<div class="nota" style="margin-top:8px">${bal.diferenca>0
+      ? `Gastou <b>${moeda(bal.diferenca)}</b> acima do que a ficha previa.`
+      : bal.diferenca<0 ? `Gastou <b>${moeda(Math.abs(bal.diferenca))}</b> abaixo do que a ficha previa.`
+      : 'Gastou exatamente o que a ficha previa.'}</div>`
+      : `<div class="nota" style="margin-top:8px">A ficha prevê <b>${moeda(bal.ficha)}</b> em insumos. Lance as compras do evento para comparar com o previsto.</div>`}
+  </div>`);
+
+  html.push(`<div class="card"><h3>Equipe do evento <span class="mini">${equipe.length}</span></h3>
+    ${equipe.length ? `<div class="lista">` + equipe.map(p => `<div class="item" onclick="modalEquipeEvento('${ev.id}','${p.id}')">
+        <div class="ic">${esc((p.nome||'?').trim().charAt(0).toUpperCase())}</div>
+        <div class="tx"><b>${esc(p.nome)}</b>
+          <span>${esc(p.funcao||'—')}${p.data_pagamento?' · '+dataBR(p.data_pagamento):''}${p.forma_pagamento?' · '+esc(p.forma_pagamento):''}</span></div>
+        <div class="vl">${moeda(p.valor)}</div>
+      </div>`).join('') + `</div>
+      <div class="nota">Total da mão de obra: <b>${moeda(bal.equipe)}</b></div>`
+      : `<div class="vazio"><b>Ninguém lançado ainda</b>Registre quem trabalhou no evento, a função e o valor pago.</div>`}
+    ${PERM.pode_editar?`<button class="btn p full" style="margin-top:10px" onclick="modalEquipeEvento('${ev.id}')">＋ Adicionar profissional</button>`:''}
   </div>`);
 
   html.push(`<div class="card"><h3>Pratos escalados <span class="mini">${linhas.length}</span></h3>
