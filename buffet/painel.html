@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escolhas do Buffet · LUARE</title>
+<meta name="theme-color" content="#0A253E">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A253E;--navy2:#0E2E4B;--gold:#B08145;--gold-hi:#D6AC72;--cream:#F6F7EC;--muted:#8FA0B3;--line:rgba(176,129,69,.28);
+    --serif:'Merriweather',Georgia,serif;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--sans);line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 50px}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:16px 0 4px}
+  h1 em{font-style:italic;color:var(--gold-hi)}
+  .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+  label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:7px}
+  input{width:100%;font-family:var(--sans);font-size:16px;color:var(--cream);background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:13px 14px;outline:none;min-height:48px}
+  input:focus{border-color:var(--gold)}
+  button{font-family:var(--sans);border:0;border-radius:11px;padding:13px 18px;font-size:14.5px;font-weight:700;cursor:pointer}
+  .bt{background:var(--gold);color:#fff;width:100%}
+  .bt.sec{background:rgba(255,255,255,.08);color:var(--cream);width:auto;font-weight:600;font-size:12.5px;padding:9px 13px}
+  .bt.mini{background:transparent;color:#9FAABB;font-size:12px;padding:8px 6px;font-weight:600}
+  .kpis{display:flex;gap:9px;margin:14px 0}
+  .kpi{flex:1;background:var(--navy2);border:1px solid var(--line);border-radius:13px;padding:13px 10px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:var(--gold-hi);line-height:1}
+  .kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-top:6px}
+  .item{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;margin:10px 0;background:rgba(255,255,255,.03)}
+  .item .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .item .nm{font-family:var(--serif);font-size:16px;font-weight:700}
+  .item .dt{font-size:12px;color:var(--gold-hi);font-weight:600;white-space:nowrap}
+  .item .quando{font-size:11px;color:#6F7F92;margin:2px 0 10px}
+  .bloco{margin-top:9px}
+  .bloco .k{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:3px}
+  .bloco .v{font-size:13.5px;color:#DDE5EE;line-height:1.55}
+  .tag{display:inline-block;background:rgba(176,129,69,.13);border:1px solid rgba(176,129,69,.3);border-radius:7px;
+    padding:3px 8px;margin:2px 3px 2px 0;font-size:12.5px}
+  .obs{font-size:12.5px;color:#B9C5D2;background:rgba(255,255,255,.04);border-left:2px solid var(--gold);
+    border-radius:0 8px 8px 0;padding:8px 11px;margin-top:9px;line-height:1.5}
+  .acoes{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .aviso{font-size:12.5px;padding:11px 13px;border-radius:10px;margin:10px 0;line-height:1.5}
+  .ok{background:rgba(46,125,91,.15);border:1px solid rgba(46,125,91,.4);color:#9FE0C4}
+  .off{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#93A0B1}
+  .erro{color:#FF9AA6;font-size:13px;margin-top:8px}
+  .esconder{display:none!important}
+  a{color:var(--gold-hi)}
+  footer{text-align:center;font-size:11px;color:#5E6B7E;padding:26px 0 6px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login">
+    <h1>Escolhas do <em>buffet</em></h1>
+    <p class="sub">Painel da equipe LUARE · consulta das escolhas feitas pelos clientes.</p>
+    <div class="card">
+      <label for="pin">PIN de acesso</label>
+      <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+      <div id="erroLogin" class="erro esconder"></div>
+      <button class="bt" id="btEntrar" style="margin-top:12px">Entrar</button>
+    </div>
+  </div>
+
+  <div id="painel" class="esconder">
+    <div class="topo">
+      <div>
+        <h1 style="margin:0">Escolhas do buffet</h1>
+        <p class="sub" style="margin:2px 0 0" id="atualizado">—</p>
+      </div>
+      <button class="bt sec" id="btSair">Sair</button>
+    </div>
+
+    <div id="avisoEstado"></div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="kTotal">0</b><span>Respostas</span></div>
+      <div class="kpi"><b id="kHoje">0</b><span>Hoje</span></div>
+      <div class="kpi"><b id="kProx">—</b><span>Próx. festa</span></div>
+    </div>
+
+    <div class="acoes" style="margin-bottom:6px">
+      <button class="bt sec" id="btAtualizar">Atualizar</button>
+      <button class="bt sec" id="btCsv">Baixar CSV</button>
+      <button class="bt sec" id="btEstado">Fechar escolha</button>
+    </div>
+
+    <div id="lista"></div>
+    <footer>LUARE EVENTOS · Porque celebrar importa</footer>
+  </div>
+</div>
+
+<script>
+const SB='https://cpvqnvonltcuzsnoigci.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
+const $=s=>document.querySelector(s);
+let PIN='', DADOS=null;
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dataBR(iso){ if(!iso)return '—'; const p=String(iso).slice(0,10).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
+function dataHoraBR(iso){ if(!iso)return '—'; const d=new Date(iso); if(isNaN(d))return iso;
+  return d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+
+async function rpc(nome,corpo){
+  const r=await fetch(SB+'/rest/v1/rpc/'+nome,{
+    method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(corpo),cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.message||('HTTP '+r.status));
+  return j;
+}
+
+async function carregar(){
+  const r=await rpc('buffet_listar',{p_pin:PIN});
+  DADOS=r;
+  $('#login').classList.add('esconder');
+  $('#painel').classList.remove('esconder');
+  $('#atualizado').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  pintarEstado();
+  const itens=r.itens||[];
+  $('#kTotal').textContent=itens.length;
+  const hoje=new Date().toISOString().slice(0,10);
+  $('#kHoje').textContent=itens.filter(i=>String(i.criado_em).slice(0,10)===hoje).length;
+  const futuras=itens.map(i=>i.data_festa).filter(d=>d>=hoje).sort();
+  $('#kProx').textContent=futuras.length?dataBR(futuras[0]).slice(0,5):'—';
+  desenhar(itens);
+}
+
+function pintarEstado(){
+  const ab=DADOS.aberto!==false;
+  $('#avisoEstado').innerHTML='<div class="aviso '+(ab?'ok':'off')+'">'+
+    (ab?'A página está <b>aberta</b> e recebendo escolhas.':'A página está <b>fechada</b> — o cliente vê o aviso de indisponível.')+'</div>';
+  $('#btEstado').textContent=ab?'Fechar escolha':'Abrir escolha';
+}
+
+function desenhar(itens){
+  if(!itens.length){
+    $('#lista').innerHTML='<div class="card" style="text-align:center;color:#8FA0B3;font-size:13.5px;padding:30px 16px">Nenhuma escolha recebida ainda.<br>Compartilhe o link do buffet com os clientes.</div>';
+    return;
+  }
+  $('#lista').innerHTML=itens.map(i=>{
+    const tags=a=>(a&&a.length)?a.map(x=>'<span class="tag">'+esc(x)+'</span>').join(''):'<span style="color:#FF9AA6">—</span>';
+    return '<div class="item" data-id="'+esc(i.id)+'">'+
+      '<div class="hd"><div class="nm">'+esc(i.nome)+'</div><div class="dt">'+dataBR(i.data_festa)+'</div></div>'+
+      '<div class="quando">Enviado em '+dataHoraBR(i.criado_em)+'</div>'+
+      '<div class="bloco"><div class="k">Saladas</div><div class="v">'+tags(i.saladas)+'</div></div>'+
+      '<div class="bloco"><div class="k">Proteínas</div><div class="v">'+tags(i.proteinas)+'</div></div>'+
+      '<div class="bloco"><div class="k">Bebidas</div><div class="v">'+tags(i.refrigerantes)+tags(i.sucos)+'</div></div>'+
+      '<div class="bloco"><div class="k">Sobremesa</div><div class="v">'+tags([i.sobremesa])+'</div></div>'+
+      (i.observacao?'<div class="obs">'+esc(i.observacao)+'</div>':'')+
+      '<div class="acoes"><button class="bt mini" data-copiar="'+esc(i.id)+'">Copiar resumo</button>'+
+      '<button class="bt mini" data-apagar="'+esc(i.id)+'" style="color:#FF9AA6">Apagar</button></div>'+
+    '</div>';
+  }).join('');
+  document.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>copiar(b.dataset.copiar)));
+  document.querySelectorAll('[data-apagar]').forEach(b=>b.addEventListener('click',()=>apagar(b.dataset.apagar)));
+}
+
+function resumoTexto(i){
+  return ['*Escolha do buffet — LUARE EVENTOS*','','*Cliente:* '+i.nome,'*Data da festa:* '+dataBR(i.data_festa),'',
+    '*Já incluso*','Entradas: salgados tradicionais, canapés, totaletes','Acompanhamentos: arroz branco, arroz à grega, farofa','',
+    '*Saladas*',(i.saladas||[]).map(x=>'• '+x).join('\n'),'',
+    '*Proteínas*',(i.proteinas||[]).map(x=>'• '+x).join('\n'),'',
+    '*Refrigerantes*',(i.refrigerantes||[]).map(x=>'• '+x).join('\n'),'',
+    '*Sucos*',(i.sucos||[]).map(x=>'• '+x).join('\n'),'',
+    '*Sobremesa*','• '+i.sobremesa,
+    ...(i.observacao?['','*Observação*',i.observacao]:[])
+  ].join('\n');
+}
+function copiar(id){
+  const i=(DADOS.itens||[]).find(x=>x.id===id); if(!i) return;
+  const t=resumoTexto(i);
+  navigator.clipboard?.writeText(t).then(()=>{
+    const b=document.querySelector('[data-copiar="'+id+'"]'); if(b){ b.textContent='Copiado ✓'; setTimeout(()=>b.textContent='Copiar resumo',1600); }
+  }).catch(()=>{ window.prompt('Copie o resumo:',t); });
+}
+async function apagar(id){
+  if(!confirm('Apagar esta resposta? Não dá para recuperar.')) return;
+  try{ await rpc('buffet_excluir',{p_pin:PIN,p_id:id}); carregar(); }
+  catch(e){ alert('Não foi possível apagar: '+e.message); }
+}
+
+$('#btEntrar').addEventListener('click',async()=>{
+  const p=$('#pin').value.trim(); if(!p) return;
+  $('#erroLogin').classList.add('esconder');
+  try{ PIN=p; await carregar(); sessionStorage.setItem('buffet_pin',p); }
+  catch(e){ PIN=''; $('#erroLogin').textContent='PIN incorreto.'; $('#erroLogin').classList.remove('esconder'); }
+});
+$('#pin').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#btEntrar').click(); });
+$('#btSair').addEventListener('click',()=>{ sessionStorage.removeItem('buffet_pin'); location.reload(); });
+$('#btAtualizar').addEventListener('click',()=>carregar().catch(e=>alert(e.message)));
+$('#btEstado').addEventListener('click',async()=>{
+  const novo=!(DADOS.aberto!==false);
+  try{ await rpc('buffet_status',{p_pin:PIN,p_aberto:novo}); await carregar(); }
+  catch(e){ alert(e.message); }
+});
+$('#btCsv').addEventListener('click',()=>{
+  const it=(DADOS.itens||[]); if(!it.length){ alert('Nenhuma resposta para exportar.'); return; }
+  const cab=['Cliente','Data da festa','Saladas','Proteinas','Refrigerantes','Sucos','Sobremesa','Observacao','Enviado em'];
+  const linhas=[cab.join(';')].concat(it.map(i=>[
+    i.nome,dataBR(i.data_festa),(i.saladas||[]).join(', '),(i.proteinas||[]).join(', '),
+    (i.refrigerantes||[]).join(', '),(i.sucos||[]).join(', '),i.sobremesa,
+    (i.observacao||'').replace(/[\r\n;]+/g,' '),dataHoraBR(i.criado_em)
+  ].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')));
+  const blob=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='escolhas-buffet-luare.csv'; a.click();
+});
+
+(function boot(){
+  const p=sessionStorage.getItem('buffet_pin');
+  if(p){ PIN=p; carregar().catch(()=>{ PIN=''; sessionStorage.removeItem('buffet_pin'); }); }
+})();
+</script>
+</body>
+</html>
