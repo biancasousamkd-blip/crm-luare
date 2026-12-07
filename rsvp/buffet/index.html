@@ -163,9 +163,9 @@
 
 <div class="barra">
   <div class="barra-in">
-    <div class="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+    <div class="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
     <div class="barra-tx" id="barraTx">1 · Seus dados</div>
-    <div class="cont" id="barraCont">0 de 5</div>
+    <div class="cont" id="barraCont">0 de 6</div>
   </div>
 </div>
 
@@ -271,7 +271,7 @@
 
 <div class="envio" id="envio">
   <div class="envio-in">
-    <div class="envio-tx" id="envioTx"><b>0 de 5</b> etapas completas</div>
+    <div class="envio-tx" id="envioTx"><b>0 de 6</b> etapas completas</div>
     <button class="bt" id="btIr" disabled>Continuar</button>
   </div>
 </div>
@@ -369,14 +369,14 @@ function atualizar(){
   $('#avSucos').classList.toggle('on',E.sucos.length>=2);
 
   const n=progresso();
-  $('#barraCont').textContent=n+' de 5';
-  $('#envioTx').innerHTML='<b>'+n+' de 5</b> etapas completas';
+  $('#barraCont').textContent=n+' de 6';
+  $('#envioTx').innerHTML='<b>'+n+' de 6</b> etapas completas';
   const bt=$('#btIr');
-  bt.textContent=n===5?'Revisar e enviar':'Continuar';
+  bt.textContent=n===6?'Revisar e enviar':'Continuar';
   bt.disabled=n===0;
   $$('.pip').forEach((p,i)=>p.classList.toggle('on',i<n));
   const nomes=['1 · Seus dados','2 · O que está incluso','3 · Saladas','4 · Proteínas','5 · Bebidas','6 · Sobremesa'];
-  $('#barraTx').textContent=n===5?'Tudo pronto ✓':nomes[Math.min(n,5)];
+  $('#barraTx').textContent=n===6?'Tudo pronto ✓':nomes[Math.min(n,5)];
 }
 
 function irPara(el){
@@ -388,7 +388,7 @@ function irPara(el){
 }
 
 $('#btIr').addEventListener('click',()=>{
-  if(progresso()===5){ abrirResumo(); return; }
+  if(progresso()===6){ abrirResumo(); return; }
   if(!dadosOk()){
     irPara($('#bDados'));
     setTimeout(()=>{ if($('#nome').value.trim().length<3) $('#nome').focus(); else $('#data').focus(); },420);
