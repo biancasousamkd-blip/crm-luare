@@ -78,7 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 </div>
 
 <div id="ctrl">
-  <button onclick="togglePend()">Fotos a aprovar</button>
+  <button onclick="togglePend()">Fotos · recusar</button>
   <button onclick="toggleFull()">Tela cheia</button>
 </div>
 
@@ -138,10 +138,6 @@ async function carregarEvento(){
       colorDark:'#04153E', colorLight:'#FFFFFF',
       correctLevel:QRCode.CorrectLevel.M
     });
-    // legenda abaixo do QR
-    const lbl=document.createElement('div');
-    lbl.className='lbl'; lbl.textContent='Aponte a câmera e envie';
-    alvo.appendChild(lbl);
   }catch(e){
     alvo.innerHTML='<div class="lbl">Não foi possível desenhar o QR</div>';
   }
@@ -202,20 +198,21 @@ function togglePend(){
 async function carregarPendentes(){
   const p=document.getElementById('pend');
   try{
-    const d=await api('/rest/v1/rpc/fotos_pendentes',{method:'POST',body:JSON.stringify({p_codigo:COD})});
-    if(!Array.isArray(d)||!d.length){ p.innerHTML='<span style="color:#93a4c4;padding:20px;font-size:13px">Nenhuma foto esperando aprovação.</span>'; return; }
+    const d=await api('/rest/v1/rpc/fotos_listar',{method:'POST',body:JSON.stringify({p_codigo:COD,p_desde:null})});
+    if(!Array.isArray(d)||!d.length){ p.innerHTML='<span style="color:#93a4c4;padding:20px;font-size:13px">Nenhuma foto no mural ainda.</span>'; return; }
     p.innerHTML=d.map(f=>`<div class="it">
       <img src="${urlFoto(f.path)}" alt="">
       <div class="bs">
         <button class="no" onclick="decidir('${f.id}',false)">✕</button>
-        <button class="ok" onclick="decidir('${f.id}',true)">✓</button>
       </div></div>`).join('');
   }catch(e){ p.innerHTML='<span style="color:#f88;padding:20px">'+esc(e.message)+'</span>'; }
 }
 
 async function decidir(id,aprovar){
   try{
-    await api('/rest/v1/rpc/fotos_decidir',{method:'POST',body:JSON.stringify({p_id:id,p_aprovar:aprovar})});
+    const pin=sessionStorage.getItem('fotos_pin')||prompt('PIN da equipe (4 dígitos)')||'';
+    sessionStorage.setItem('fotos_pin',pin);
+    await api('/rest/v1/rpc/fotos_admin',{method:'POST',body:JSON.stringify({p_pin:pin,p_acao:'excluir',p_dados:{id:id}})});
     await carregarPendentes();
   }catch(e){ alert('Não deu: '+e.message); }
 }
