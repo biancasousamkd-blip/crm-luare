@@ -76,31 +76,6 @@
   }
   .selo-ganhador.on{opacity:1;}
 
-  /* ---- Brinde em disputa ---- */
-  .brinde-box{
-    position:relative; z-index:3; width:100%; max-width:430px; margin:0 auto 22px;
-    display:flex; flex-direction:column; gap:7px; text-align:left;
-  }
-  .brinde-box label{
-    font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--gold2); font-weight:700;
-  }
-  .brinde-box input{
-    font-family:inherit; font-size:17px; color:var(--cream); background:rgba(255,255,255,.06);
-    border:1px solid rgba(176,129,69,.55); border-radius:10px; padding:13px 16px; outline:none;
-    transition:border-color .18s, background .18s;
-    -webkit-user-select:text; -moz-user-select:text; user-select:text;
-  }
-  .brinde-box input::placeholder{color:#7E8FA4;}
-  .brinde-box input:focus{border-color:var(--gold2); background:rgba(255,255,255,.11); box-shadow:0 0 0 3px rgba(176,129,69,.16);}
-  .brinde-selo{
-    position:relative; z-index:2; align-self:center; display:inline-block; margin-top:10px; padding:8px 22px;
-    border:1px solid rgba(176,129,69,.7); border-radius:999px; background:rgba(176,129,69,.16);
-    color:var(--gold2); font-size:clamp(14px,1.6vw,19px); font-weight:700; letter-spacing:.04em;
-    opacity:0; transform:translateY(6px); transition:opacity .3s ease, transform .3s ease;
-    max-width:100%; word-break:break-word; text-align:center;
-  }
-  .brinde-selo.on{opacity:1; transform:none;}
-
   .btn-sortear{
     position:relative; z-index:2; margin-top:20px;
     font-family:inherit; font-size:clamp(20px,2.4vw,27px); font-weight:800; letter-spacing:.14em; text-transform:uppercase;
@@ -141,12 +116,6 @@
     font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px;
   }
   #sorteados li:first-child{background:rgba(176,129,69,.12);}
-  #sorteados li .txt{flex:1; min-width:0;}
-  #sorteados li .etiqueta{
-    display:inline-block; margin-top:5px; padding:2px 10px; border-radius:999px;
-    background:rgba(176,129,69,.20); border:1px solid rgba(176,129,69,.5);
-    color:var(--gold2); font-size:12px; font-weight:700; letter-spacing:.02em;
-  }
   #sorteados .vazio{padding:22px 14px; color:#8A9AAE; font-size:14px; line-height:1.5; text-align:center; border:0; display:block;}
 
   .acoes{
@@ -189,16 +158,11 @@
 
 <div class="wrap">
   <section class="palco">
-    <div class="brinde-box">
-      <label for="brinde">Brinde em disputa</label>
-      <input id="brinde" type="text" maxlength="60" placeholder="Ex.: Air Fryer" autocomplete="off" spellcheck="false">
-    </div>
     <div class="kicker">Sorteio da confraternização</div>
     <h1 id="titulo">Quem será o próximo?</h1>
 
     <div class="nome-area"><div id="nome">Pronto para sortear</div></div>
     <div class="selo-ganhador" id="selo">&#9733; Sortudo da vez &#9733;</div>
-    <div class="brinde-selo" id="brinde-selo"></div>
 
     <button class="btn-sortear" id="sortear" type="button">Sortear</button>
     <div class="contador" id="contador"></div>
@@ -233,10 +197,8 @@
   var elCopiar = document.getElementById('copiar');
   var elReiniciar = document.getElementById('reiniciar');
   var elAviso = document.getElementById('aviso');
-  var elBrinde = document.getElementById('brinde');
-  var elBrindeSelo = document.getElementById('brinde-selo');
 
-  var sorteados = [];   /* [{nome:'...', brinde:'...'}] */
+  var sorteados = [];
   var girando = false;
   var timerGiro = null;
 
@@ -249,13 +211,7 @@
       if(!dados || !dados.sorteados) return;
       var lista = dados.sorteados;
       for(var i=0;i<lista.length;i++){
-        var it = lista[i];
-        var nome = (typeof it === 'string') ? it : (it && it.nome);
-        var brinde = (typeof it === 'string') ? '' : (it && it.brinde) || '';
-        if(!nome) continue;
-        if(TODOS.indexOf(nome) < 0) continue;
-        if(jaSorteado(nome)) continue;
-        sorteados.push({ nome: nome, brinde: brinde });
+        if(TODOS.indexOf(lista[i]) >= 0 && sorteados.indexOf(lista[i]) < 0) sorteados.push(lista[i]);
       }
     }catch(e){}
   }
@@ -265,14 +221,12 @@
   function limpar(){
     try{ window.localStorage.removeItem(CHAVE); }catch(e){}
   }
-  function jaSorteado(nome){
-    for(var i=0;i<sorteados.length;i++){ if(sorteados[i].nome === nome) return true; }
-    return false;
-  }
+
+  /* ---------- tela ---------- */
   function restantes(){
     var r = [];
     for(var i=0;i<TODOS.length;i++){
-      if(!jaSorteado(TODOS[i])) r.push(TODOS[i]);
+      if(sorteados.indexOf(TODOS[i]) < 0) r.push(TODOS[i]);
     }
     return r;
   }
@@ -298,14 +252,7 @@
       num.className = 'num';
       num.innerHTML = (i+1);
       var txt = document.createElement('span');
-      txt.className = 'txt';
-      txt.innerHTML = escapa(sorteados[i].nome);
-      if(sorteados[i].brinde){
-        var et = document.createElement('span');
-        et.className = 'etiqueta';
-        et.innerHTML = '&#127942; ' + escapa(sorteados[i].brinde);
-        txt.appendChild(et);
-      }
+      txt.innerHTML = escapa(sorteados[i]);
       item.appendChild(num);
       item.appendChild(txt);
       elSorteados.appendChild(item);
@@ -342,10 +289,7 @@
     var r = restantes();
     if(!r.length){ aviso('Todos já foram sorteados'); return; }
 
-    var brinde = (elBrinde.value || '').replace(/\s+/g,' ').trim();
-
     girando = true;
-    elBrindeSelo.className = 'brinde-selo';
     elSortear.className = 'btn-sortear girando';
     elSortear.disabled = true;
     elSelo.className = 'selo-ganhador';
@@ -379,16 +323,7 @@
       elSelo.className = 'selo-ganhador on';
       elTitulo.innerHTML = 'Parabéns!';
 
-      if(brinde){
-        elBrindeSelo.innerHTML = '&#127942; ' + escapa(brinde);
-        elBrindeSelo.className = 'brinde-selo on';
-      }else{
-        elBrindeSelo.innerHTML = '';
-        elBrindeSelo.className = 'brinde-selo';
-      }
-      elBrinde.value = '';
-
-      sorteados.push({ nome: vencedor, brinde: brinde });
+      sorteados.push(vencedor);
       salvar();
       explodeConfete();
       girando = false;
@@ -492,8 +427,7 @@
   function textoLista(){
     var t = 'Sorteio da Confraternização LUARE 2026\n';
     for(var i=0;i<sorteados.length;i++){
-      var s = sorteados[i];
-      t += (i+1) + '. ' + s.nome + (s.brinde ? ' — ' + s.brinde : '') + '\n';
+      t += (i+1) + '. ' + sorteados[i] + '\n';
     }
     return t;
   }
@@ -539,9 +473,6 @@
     elNome.className = '';
     elNome.innerHTML = 'Pronto para sortear';
     elSelo.className = 'selo-ganhador';
-    elBrindeSelo.innerHTML = '';
-    elBrindeSelo.className = 'brinde-selo';
-    elBrinde.value = '';
     elTitulo.innerHTML = 'Quem será o próximo?';
     elSortear.disabled = false;
     estadoParado();
@@ -551,7 +482,7 @@
   document.addEventListener('keydown', function(ev){
     var k = ev.key || '';
     if(k === ' ' || k === 'Enter'){
-      if(ev.target && (ev.target.tagName === 'BUTTON' || ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      if(ev.target && ev.target.tagName === 'BUTTON') return;
       ev.preventDefault();
       sortear();
     }
@@ -566,15 +497,10 @@
     carregar();
     estadoParado();
     if(sorteados.length > 0 && restantes().length > 0){
-      var ult = sorteados[sorteados.length - 1];
-      elNome.innerHTML = escapa(ult.nome);
+      elNome.innerHTML = escapa(sorteados[sorteados.length - 1]);
       elNome.className = 'ganhador';
       elSelo.className = 'selo-ganhador on';
       elTitulo.innerHTML = 'Parabéns!';
-      if(ult.brinde){
-        elBrindeSelo.innerHTML = '&#127942; ' + escapa(ult.brinde);
-        elBrindeSelo.className = 'brinde-selo on';
-      }
     }
   }
 })();
