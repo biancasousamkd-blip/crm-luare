@@ -306,11 +306,11 @@ async function escolheu(input){
       const aviso=document.createElement('div');
       aviso.className='aviso'; aviso.style.marginTop='14px';
       aviso.innerHTML='<b>Pronto!</b> Já pode voltar para a festa — sua foto entra no telão em instantes.';
-      fila.after(aviso);
+      if(fila.parentNode) fila.parentNode.insertBefore(aviso, fila.nextSibling);
       const b=document.createElement('button');
       b.className='btn p'; b.style.marginTop='12px'; b.textContent='Enviar mais fotos';
       b.onclick=()=>telaEnviar();
-      aviso.after(b);
+      if(aviso.parentNode) aviso.parentNode.insertBefore(b, aviso.nextSibling);
     },600);
   }
 }
