@@ -114,12 +114,14 @@ label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 7px 2px;font-
 const SB_URL='https://cpvqnvonltcuzsnoigci.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
 const app=()=>document.getElementById('app');
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-/* código do evento: ?c=confra2026 */
+/* código do evento: ?c=confra2026 — sem query, usa o evento em cartaz */
+const CODIGO_PADRAO='confra2026';
 function codigo(){
   const m=location.search.match(/[?&]c=([^&]+)/);
-  return m?decodeURIComponent(m[1]):null;
+  if(!m) return CODIGO_PADRAO;
+  try{ return decodeURIComponent(m[1]) || CODIGO_PADRAO; }catch(e){ return CODIGO_PADRAO; }
 }
 
 async function rpc(fn,args){
@@ -138,11 +140,6 @@ let EV=null;
 
 async function abrir(){
   const c=codigo();
-  if(!c){
-    app().innerHTML=`<div class="top"><div class="mark">Lua<span>re</span></div></div>
-      <div class="card"><div class="erro-box"><b>Link incompleto.</b><br>Abra pelo QR code que está na mesa ou peça o link para a equipe.</div></div>`;
-    return;
-  }
   try{
     const d=await rpc('fotos_evento_abrir',{p_codigo:c});
     if(!d||!d.ok){
@@ -236,7 +233,7 @@ let enviando=false;
 
 async function escolheu(input){
   if(enviando) return;
-  const arquivos=[...input.files].filter(f=>f.type.startsWith('image/'));
+  const arquivos=Array.prototype.slice.call(input.files).filter(f=>f.type.indexOf('image/')===0);
   input.value='';
   if(!arquivos.length) return;
 

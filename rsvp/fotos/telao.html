@@ -89,11 +89,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 <script>
 const SB_URL='https://cpvqnvonltcuzsnoigci.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 function codigo(){
   const m=location.search.match(/[?&]c=([^&]+)/);
-  return m?decodeURIComponent(m[1]):'confra2026';
+  if(!m) return 'confra2026';
+  try{ return decodeURIComponent(m[1]) || 'confra2026'; }catch(e){ return 'confra2026'; }
 }
 const COD=codigo();
 const INTERVALO=9000;   /* 9s por foto */
