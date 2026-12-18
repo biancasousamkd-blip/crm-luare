@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luare — Financeiro</title>
+<meta name="theme-color" content="#0f2d4a">
+<link rel="manifest" href="/crm-luare/financeiro/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/apple-touch-icon.png">
+<link rel="stylesheet" href="fin.css?v=20261218a">
+</head>
+<body>
+
+<div id="tela-login" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">L</div>
+      <div>
+        <h1>LUARE</h1>
+        <p>Financeiro</p>
+      </div>
+    </div>
+    <label>Usuário</label>
+    <input id="inUsuario" autocomplete="username" autocapitalize="none">
+    <label>Senha</label>
+    <input id="inSenha" type="password" autocomplete="current-password">
+    <button id="btEntrar" class="btn primario largo">Entrar</button>
+    <div id="loginErro" class="erro"></div>
+  </div>
+</div>
+
+<div id="app" class="oculto">
+  <header class="topo">
+    <div class="topo-esq">
+      <div class="logo-mini">L</div>
+      <div>
+        <strong id="quemSou"></strong>
+        <span id="meuPapel" class="selo"></span>
+      </div>
+    </div>
+    <nav id="menu" class="menu"></nav>
+    <button id="btSair" class="btn ghost">Sair</button>
+  </header>
+
+  <main>
+    <section id="pg-resumo" class="pagina"></section>
+    <section id="pg-apagar" class="pagina oculto"></section>
+    <section id="pg-pagas" class="pagina oculto"></section>
+    <section id="pg-relatorio" class="pagina oculto"></section>
+    <section id="pg-conta" class="pagina oculto"></section>
+    <section id="pg-visao" class="pagina oculto"></section>
+    <section id="pg-acessos" class="pagina oculto"></section>
+  </main>
+</div>
+
+<div id="modal" class="modal oculto"><div class="modal-caixa" id="modalCaixa"></div></div>
+<div id="aviso" class="aviso oculto"></div>
+
+<script src="fin-api.js?v=20261218a"></script>
+<script src="fin-app.js?v=20261218a"></script>
+<script src="/crm-luare/financeiro/fin-pwa.js?v=20261218a" defer></script>
+</body>
+</html>
