@@ -1,0 +1,49 @@
+{
+  "id": "/crm-luare/",
+  "name": "CRM LUARE EVENTOS",
+  "short_name": "Luare",
+  "description": "CRM da Luare Eventos — clientes, orçamentos, eventos e financeiro.",
+  "start_url": "/crm-luare/",
+  "scope": "/crm-luare/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#04153E",
+  "theme_color": "#04153E",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "CRM da Cozinha",
+      "short_name": "Cozinha",
+      "url": "/crm-luare/cozinha/",
+      "description": "Fichas, insumos, compras e balanço dos eventos"
+    },
+    {
+      "name": "Financeiro",
+      "short_name": "Financeiro",
+      "url": "/crm-luare/#financeiro",
+      "description": "Lançamentos, parcelas e custos"
+    }
+  ]
+}
