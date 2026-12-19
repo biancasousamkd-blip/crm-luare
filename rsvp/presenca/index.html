@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Lista de Presença · LUARE EVENTOS</title>
+<meta name="theme-color" content="#0A253E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A253E; --navy2:#123A5E; --gold:#B08145; --gold2:#D9B77A;
+  --cream:#F6F7EC; --ink:#16202B; --muted:#6B7280; --line:#E3DFD2;
+  --ok:#1E7A4F; --ok2:#25A366; --bad:#A83A31; --warn:#B5762A;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--cream);color:var(--ink);
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  overscroll-behavior:none;
+}
+h1,h2,h3{margin:0}
+button{font-family:inherit}
+.oculto{display:none !important}
+
+/* ---------- TOPO ---------- */
+header{
+  position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;
+  padding:14px 22px;padding-top:calc(14px + env(safe-area-inset-top));
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 14px rgba(10,37,62,.18);
+}
+header .ht{flex:1;min-width:0}
+header .mk{font-family:'Playfair Display',Georgia,serif;font-size:11px;letter-spacing:.3em;color:var(--gold2);text-transform:uppercase}
+header .ev{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+header .dt{font-size:13px;color:rgba(255,255,255,.62);margin-top:2px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--ok2);flex:none;box-shadow:0 0 0 4px rgba(37,163,102,.18)}
+.dot.off{background:#C9A227;box-shadow:0 0 0 4px rgba(201,162,39,.2)}
+.ib{background:rgba(255,255,255,.12);border:0;color:#fff;width:46px;height:46px;border-radius:13px;font-size:17px;font-weight:600;flex:none}
+
+/* ---------- CONTADORES ---------- */
+.cnt{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.cnt>div{flex:1;text-align:center;padding:14px 6px 15px;border-right:1px solid var(--line)}
+.cnt>div:last-child{border-right:0}
+.cnt .lb{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cnt .vl{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cnt .ok{color:var(--ok)} .cnt .nv{color:var(--navy)} .cnt .gd{color:var(--gold)}
+
+/* ---------- BUSCA ---------- */
+.busca{padding:16px 18px 8px}
+.busca input{
+  width:100%;padding:20px 22px;font-size:24px;font-weight:600;font-family:inherit;color:var(--navy);
+  border:2px solid var(--line);border-radius:var(--r);background:#fff;outline:0;
+}
+.busca input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,129,69,.12)}
+.busca .hint{font-size:13px;color:var(--muted);margin:8px 4px 0}
+
+main{padding:6px 18px 20px;max-width:1100px;margin:0 auto}
+
+/* ---------- CARTAO CONVIDADO ---------- */
+.g{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
+  margin-bottom:12px;display:flex;align-items:center;gap:16px;
+  box-shadow:0 1px 2px rgba(10,37,62,.04),0 6px 18px rgba(10,37,62,.05);
+}
+.g .info{flex:1;min-width:0}
+.g .nm{font-size:25px;font-weight:700;color:var(--navy);line-height:1.15;word-break:break-word}
+.g .sub{font-size:14px;color:var(--muted);margin-top:4px}
+.mesa{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:78px;padding:8px 12px;border:2px solid var(--gold);border-radius:14px;background:#FDF8EF;
+  flex:none;
+}
+.mesa .k{font-size:9.5px;letter-spacing:.14em;color:var(--gold);font-weight:800;text-transform:uppercase}
+.mesa .n{font-size:26px;font-weight:800;color:var(--navy);line-height:1.05}
+.bt{
+  flex:none;border:0;border-radius:16px;background:var(--ok);color:#fff;
+  font-size:21px;font-weight:800;letter-spacing:.02em;padding:22px 30px;min-width:150px;
+  box-shadow:0 4px 0 #145634;
+}
+.bt:active{transform:translateY(2px);box-shadow:0 2px 0 #145634}
+.bt:disabled{opacity:.5;box-shadow:none}
+.g.feito{opacity:.72;background:#F4FAF6}
+.g.feito .bt{background:#8FA79A;box-shadow:none;font-size:15px;padding:16px 18px;min-width:0}
+
+/* ---------- ADICIONAR ---------- */
+.add{
+  background:linear-gradient(135deg,#FBF3E3,#F7E8CC);border:2px solid var(--gold);border-radius:var(--r);
+  padding:20px;margin-bottom:12px;display:flex;align-items:center;gap:16px;cursor:pointer;
+}
+.add .ic{width:56px;height:56px;border-radius:50%;background:var(--gold);color:#fff;font-size:30px;
+  display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.add .t1{font-size:20px;font-weight:800;color:var(--navy)}
+.add .t2{font-size:14px;color:#7A6338;margin-top:3px}
+
+/* ---------- MESAS ---------- */
+.mc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px}
+.mc .hd{display:flex;align-items:baseline;gap:12px}
+.mc .mt{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.mc .num{font-size:30px;font-weight:800;color:var(--navy);line-height:1}
+.mc .pg{margin-left:auto;font-size:16px;font-weight:700;color:var(--ok)}
+.bar{height:10px;border-radius:6px;background:#EDEAE1;margin:12px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok2);border-radius:6px}
+.mc .nm{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--ink);
+  background:#F8F6F0;border-radius:20px;padding:7px 12px;margin:0 7px 7px 0}
+.mc .nm.done{background:#E7F4EC;color:#175F3E;font-weight:600}
+.mc .nm small{font-size:11px;color:var(--muted);font-weight:600}
+
+/* ---------- ENTRADAS ---------- */
+.ec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:9px;
+  display:flex;align-items:center;gap:14px}
+.ec .hr{font-size:17px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;flex:none;min-width:62px}
+.ec .nm{font-size:17px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ec .ms{font-size:13px;font-weight:800;color:var(--gold);background:#FDF8EF;border:1.5px solid var(--gold);
+  border-radius:9px;padding:5px 10px;flex:none}
+
+/* ---------- NAV INFERIOR ---------- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -2px 16px rgba(10,37,62,.07);
+}
+nav button{
+  flex:1;background:0;border:0;padding:13px 4px 12px;font-size:13px;font-weight:700;
+  color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;letter-spacing:.02em;
+}
+nav button .ic{font-size:21px;line-height:1}
+nav button.on{color:var(--navy)}
+nav button.on .ic{color:var(--gold)}
+
+/* ---------- RESULTADO ---------- */
+.res{
+  position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:34px;
+  background:var(--ok);color:#fff;
+}
+.res.bad{background:var(--bad)} .res.warn{background:var(--warn)}
+.res .ttl{font-size:16px;letter-spacing:.22em;text-transform:uppercase;opacity:.85;font-weight:700}
+.res .nm{font-family:'Playfair Display',Georgia,serif;font-size:58px;line-height:1.05;margin:16px 0 6px;font-weight:600;word-break:break-word}
+.res .pp{font-size:30px;font-weight:700;opacity:.95}
+.res .mx{
+  margin:26px 0 8px;border:4px solid rgba(255,255,255,.85);border-radius:22px;padding:16px 34px;
+  font-size:54px;font-weight:800;letter-spacing:.05em;line-height:1;
+}
+.res .mx small{display:block;font-size:13px;letter-spacing:.24em;opacity:.85;margin-bottom:8px;font-weight:700}
+.res .hr{font-size:24px;opacity:.9;margin-top:10px;font-variant-numeric:tabular-nums}
+.res .okb{
+  margin-top:40px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.6);color:#fff;
+  font-size:22px;font-weight:800;padding:20px 54px;border-radius:18px;
+}
+
+/* ---------- MODAL ---------- */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(10,37,62,.62);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet .box{background:#fff;width:100%;max-width:640px;border-radius:26px 26px 0 0;padding:26px 26px calc(26px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{font-family:'Playfair Display',Georgia,serif;font-size:26px;color:var(--navy);font-weight:600}
+.sheet .hint{font-size:14px;color:var(--muted);margin:8px 0 20px;line-height:1.45}
+.cp{margin-bottom:16px}
+.cp label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em}
+.cp input,.cp select{
+  width:100%;padding:17px;font-size:21px;font-weight:600;font-family:inherit;color:var(--navy);
+  border:2px solid var(--line);border-radius:14px;background:#fff;outline:0;
+}
+.cp input:focus,.cp select:focus{border-color:var(--gold)}
+.cp.duo{display:flex;gap:14px}
+.cp.duo>*{flex:1}
+.big{width:100%;border:0;border-radius:16px;padding:22px;font-size:21px;font-weight:800;background:var(--navy);color:#fff}
+.big.g{background:#fff;color:var(--navy);border:2px solid var(--line);margin-top:10px}
+.big:disabled{opacity:.5}
+
+/* ---------- AVISOS ---------- */
+.banner{
+  background:#FDF3D8;border-bottom:1px solid #EBD9A6;color:#7A5B12;padding:11px 20px;
+  font-size:14px;font-weight:600;text-align:center;
+}
+.vazio{text-align:center;color:var(--muted);font-size:16px;padding:44px 20px;line-height:1.6}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:60px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tst{display:flex;justify-content:center;gap:10px;padding:10px 0 0;font-size:11px;color:#9AA0A6}
+@media (max-width:520px){
+  .cnt .vl{font-size:32px}
+  .g{flex-wrap:wrap}
+  .bt{width:100%}
+  .res .nm{font-size:40px}
+  .res .mx{font-size:40px}
+  header .ev{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header id="topo" class="oculto">
+  <div class="ht">
+    <div class="mk">Luare Eventos</div>
+    <div class="ev" id="evNome">—</div>
+    <div class="dt" id="evData"></div>
+  </div>
+  <span class="dot" id="dot"></span>
+  <button class="ib" onclick="sair()" title="Sair">⏻</button>
+</header>
+
+<div id="banner" class="banner oculto"></div>
+<div id="cnt" class="cnt oculto">
+  <div><div class="lb">Já entraram</div><div class="vl ok" id="cJa">0</div></div>
+  <div><div class="lb">Esperados</div><div class="vl nv" id="cEs">0</div></div>
+  <div><div class="lb">Faltam</div><div class="vl gd" id="cFa">0</div></div>
+</div>
+
+<main id="corpo"></main>
+
+<nav id="nav" class="oculto"></nav>
+<div id="ov"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+var SB_URL = 'https://cpvqnvonltcuzsnoigci.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
+var LS_PIN  = 'luare_presenca_pin';
+var LS_CACHE= 'luare_presenca_cache_v1';
+var LS_ENT  = 'luare_presenca_entradas_v1';
+var REFRESH = 45000;
+
+var S = { pin:null, nome:'', papel:'' };
+var EV = null;              /* evento selecionado */
+var LISTA = [];             /* convidados */
+var CACHE = {};             /* evento_id -> {evento, convidados, ts} */
+var ABA = 'buscar';
+var BUSCA = '';
+var ONLINE = true;
+var timerRefresh = null, timerRes = null;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function $(s){ return document.querySelector(s); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function semAc(s){
+  s = String(s || '').toLowerCase();
+  var mapa = {'á':'a','à':'a','â':'a','ã':'a','ä':'a','é':'e','è':'e','ê':'e','ë':'e',
+              'í':'i','ì':'i','î':'i','ï':'i','ó':'o','ò':'o','ô':'o','õ':'o','ö':'o',
+              'ú':'u','ù':'u','û':'u','ü':'u','ç':'c','ñ':'n'};
+  var out = '';
+  for (var i=0;i<s.length;i++){ var c=s.charAt(i); out += (mapa[c] || c); }
+  return out;
+}
+function pessoasDe(c){ return 1 + (parseInt(c.acompanhantes,10) || 0); }
+function horaDe(iso){
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var h = d.getHours(), m = d.getMinutes();
+  return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+}
+function hojeLocal(){
+  var d = new Date();
+  var m = d.getMonth()+1, dia = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dia<10?'0':'')+dia;
+}
+function dataBR(iso){
+  if (!iso) return '';
+  var p = String(iso).slice(0,10).split('-');
+  if (p.length !== 3) return iso;
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+
+/* ============================================================
+   RPC
+   ============================================================ */
+function rpc(fn, body){
+  return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method:'POST',
+    cache:'no-store',
+    headers:{
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body || {})
+  }).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
+function marcarOnline(v){
+  ONLINE = v;
+  var d = $('#dot');
+  if (d) d.className = 'dot' + (v ? '' : ' off');
+  var b = $('#banner');
+  if (!b) return;
+  if (v){ b.className = 'banner oculto'; b.textContent = ''; }
+  else {
+    b.className = 'banner';
+    b.textContent = 'Sem conexão — mostrando a última lista salva. As entradas voltam quando a internet voltar.';
+  }
+}
+
+/* ============================================================
+   CACHE
+   ============================================================ */
+function lerCache(){
+  try{ CACHE = JSON.parse(localStorage.getItem(LS_CACHE) || '{}') || {}; }
+  catch(e){ CACHE = {}; }
+}
+function salvarCache(){
+  try{ localStorage.setItem(LS_CACHE, JSON.stringify(CACHE)); }catch(e){}
+}
+function guardarEvento(ev, convidados){
+  CACHE[ev.id] = { evento: ev, convidados: convidados, ts: Date.now() };
+  /* mantém no máximo 4 eventos em cache */
+  var chaves = Object.keys(CACHE);
+  if (chaves.length > 4){
+    chaves.sort(function(a,b){ return (CACHE[a].ts||0) - (CACHE[b].ts||0); });
+    delete CACHE[chaves[0]];
+  }
+  salvarCache();
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function telaLogin(msg){
+  $('#topo').classList.add('oculto');
+  $('#nav').classList.add('oculto');
+  $('#cnt').classList.add('oculto');
+  $('#banner').classList.add('oculto');
+  $('#corpo').innerHTML =
+    '<div style="text-align:center;padding:56px 0 30px">' +
+      '<div style="font-family:\'Playfair Display\',Georgia,serif;font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase">Luare Eventos</div>' +
+      '<div style="width:44px;height:1px;background:var(--gold);margin:16px auto"></div>' +
+      '<h1 style="font-family:\'Playfair Display\',Georgia,serif;font-size:34px;color:var(--navy);font-weight:600">Lista de Presença</h1>' +
+      '<p style="color:var(--muted);font-size:16px;margin:10px 0 0">Recepção — tablet da portaria</p>' +
+    '</div>' +
+    (msg ? '<div style="background:#FBE9E7;color:var(--bad);border-radius:14px;padding:14px 18px;font-size:15px;font-weight:600;margin-bottom:16px;text-align:center">' + esc(msg) + '</div>' : '') +
+    '<div style="background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-width:460px;margin:0 auto">' +
+      '<label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:9px;text-transform:uppercase;letter-spacing:.07em">PIN de acesso</label>' +
+      '<input id="pin" type="tel" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" ' +
+        'style="width:100%;padding:22px;font-size:34px;letter-spacing:.45em;text-align:center;border:2px solid var(--line);border-radius:16px;outline:0;font-weight:700;color:var(--navy)">' +
+      '<div style="height:16px"></div>' +
+      '<button class="big" onclick="entrar()">Entrar</button>' +
+      '<p style="text-align:center;font-size:13px;color:var(--muted);margin:16px 0 0">O PIN fica salvo neste tablet.</p>' +
+    '</div>';
+  var i = $('#pin');
+  i.focus();
+  i.addEventListener('keydown', function(e){ if (e.key === 'Enter') entrar(); });
+}
+
+function entrar(){
+  var pin = ($('#pin').value || '').trim();
+  if (!pin){ return; }
+  $('#corpo').innerHTML = '<div class="spin"></div>';
+  rpc('conv_login', { p_pin: pin }).then(function(r){
+    if (!r || !r.ok){
+      telaLogin((r && r.erro) || 'PIN incorreto.');
+      return;
+    }
+    S = { pin: pin, nome: r.nome, papel: r.papel };
+    try{ localStorage.setItem(LS_PIN, pin); }catch(e){}
+    marcarOnline(true);
+    iniciar();
+  }).catch(function(){
+    /* sem rede: tenta entrar com o cache e o PIN salvo */
+    if (Object.keys(CACHE).length){ S = { pin: pin, nome:'Recepção', papel:'portaria' }; marcarOnline(false); iniciar(); }
+    else telaLogin('Sem conexão. Conecte o tablet à internet para abrir a lista pela primeira vez.');
+  });
+}
+
+function sair(){
+  try{ localStorage.removeItem(LS_PIN); }catch(e){}
+  S = { pin:null, nome:'', papel:'' };
+  EV = null; LISTA = []; BUSCA = ''; ABA = 'buscar';
+  if (timerRefresh){ clearInterval(timerRefresh); timerRefresh = null; }
+  telaLogin('');
+}
+
+/* ============================================================
+   BOOT / EVENTO
+   ============================================================ */
+function iniciar(){
+  $('#topo').classList.remove('oculto');
+  $('#nav').classList.remove('oculto');
+  $('#cnt').classList.remove('oculto');
+  montarNav();
+  carregarEvento();
+  if (timerRefresh) clearInterval(timerRefresh);
+  timerRefresh = setInterval(function(){
+    if ($('#ov').children.length) return;      /* não mexe com modal/resultado aberto */
+    if (!EV) { carregarEvento(); return; }
+    carregarLista(true);
+  }, REFRESH);
+}
+
+function carregarEvento(){
+  rpc('conv_admin', { p_pin:S.pin, p_acao:'eventos', p_dados:{} }).then(function(r){
+    if (!r || !r.ok){
+      if (r && /expirad|incorreto/i.test(r.erro || '')){ sair(); return; }
+      escolherDoCache();
+      return;
+    }
+    marcarOnline(true);
+    var evs = (r.dados || []).filter(function(e){ return e.status !== 'cancelado'; });
+    var hoje = hojeLocal();
+    var doDia = evs.filter(function(e){ return e.data === hoje; });
+    var sel = null;
+    if (doDia.length){
+      doDia.sort(function(a,b){ return String(a.status) === 'ativo' ? -1 : 1; });
+      sel = doDia[0];
+    }
+    if (!sel){
+      var fut = evs.filter(function(e){ return e.data && e.data > hoje; })
+                    .sort(function(a,b){ return a.data < b.data ? -1 : 1; });
+      if (fut.length) sel = fut[0];
+    }
+    if (!sel){
+      var pas = evs.filter(function(e){ return e.data; })
+                    .sort(function(a,b){ return a.data > b.data ? -1 : 1; });
+      if (pas.length) sel = pas[0];
+    }
+    if (!sel){ semEvento(); return; }
+    EV = sel;
+    pintarTopo();
+    carregarLista(false);
+  }).catch(function(){
+    marcarOnline(false);
+    escolherDoCache();
+  });
+}
+
+function escolherDoCache(){
+  var hoje = hojeLocal();
+  var chaves = Object.keys(CACHE);
+  if (!chaves.length){ semEvento(); return; }
+  var escolha = null;
+  for (var i=0;i<chaves.length;i++){
+    var c = CACHE[chaves[i]];
+    if (!c || !c.evento) continue;
+    if (c.evento.data === hoje) escolha = c;
+  }
+  if (!escolha){
+    chaves.sort(function(a,b){ return (CACHE[b].ts||0) - (CACHE[a].ts||0); });
+    escolha = CACHE[chaves[0]];
+  }
+  EV = escolha.evento;
+  LISTA = escolha.convidados || [];
+  pintarTopo();
+  pintarTudo();
+}
+
+function semEvento(){
+  EV = null;
+  $('#evNome').textContent = 'Nenhum evento';
+  $('#evData').textContent = '';
+  $('#cnt').classList.add('oculto');
+  $('#corpo').innerHTML = '<div class="vazio">Não encontrei evento hoje.<br>' +
+    'Confira a data do evento na portaria.<br><br>' +
+    '<button class="big" style="max-width:320px;margin:0 auto" onclick="carregarEvento()">Tentar de novo</button></div>';
+}
+
+function pintarTopo(){
+  $('#evNome').textContent = (EV && EV.nome) || 'Evento';
+  var d = EV && EV.data ? dataBR(EV.data) : '';
+  var extra = '';
+  if (EV && EV.data === hojeLocal()) extra = ' · hoje';
+  $('#evData').textContent = d + extra;
+}
+
+function carregarLista(silencioso){
+  if (!EV) return Promise.resolve();
+  if (!silencioso) $('#corpo').innerHTML = '<div class="spin"></div>';
+  return rpc('conv_admin', { p_pin:S.pin, p_acao:'convidados', p_dados:{ evento_id: EV.id } })
+    .then(function(r){
+      if (r && r.ok){
+        marcarOnline(true);
+        LISTA = r.dados || [];
+        guardarEvento(EV, LISTA);
+        pintarTudo();
+      } else {
+        if (r && /expirad|incorreto/i.test(r.erro || '')){ sair(); return; }
+        usarCacheLista();
+      }
+    }).catch(function(){
+      marcarOnline(false);
+      usarCacheLista();
+    });
+}
+
+function usarCacheLista(){
+  var c = EV ? CACHE[EV.id] : null;
+  if (c){ LISTA = c.convidados || []; pintarTudo(); }
+  else { $('#corpo').innerHTML = '<div class="vazio">Sem conexão e sem lista salva para este evento.</div>'; }
+}
+
+/* ============================================================
+   CONTADORES
+   ============================================================ */
+function totais(){
+  var esperados = 0, entraram = 0;
+  for (var i=0;i<LISTA.length;i++){
+    var c = LISTA[i];
+    var p = pessoasDe(c);
+    if (c.rsvp === 'confirmado') esperados += p;
+    if (c.checkin_em) entraram += p;
+  }
+  return { esperados: esperados, entraram: entraram, faltam: Math.max(0, esperados - entraram) };
+}
+
+function pintarContadores(){
+  var t = totais();
+  $('#cJa').textContent = t.entraram;
+  $('#cEs').textContent = t.esperados;
+  $('#cFa').textContent = t.faltam;
+}
+
+/* ============================================================
+   NAV / ABAS
+   ============================================================ */
+function montarNav(){
+  var itens = [['buscar','⌕','Buscar'],['mesas','▦','Mesas'],['entradas','✓','Entradas']];
+  var html = '';
+  for (var i=0;i<itens.length;i++){
+    html += '<button id="nv_' + itens[i][0] + '" onclick="ir(\'' + itens[i][0] + '\')">' +
+      '<span class="ic">' + itens[i][1] + '</span>' + itens[i][2] + '</button>';
+  }
+  $('#nav').innerHTML = html;
+  marcarAba();
+}
+function marcarAba(){
+  var itens = ['buscar','mesas','entradas'];
+  for (var i=0;i<itens.length;i++){
+    var b = $('#nv_' + itens[i]);
+    if (b) b.className = (ABA === itens[i]) ? 'on' : '';
+  }
+}
+function ir(a){
+  ABA = a;
+  marcarAba();
+  pintarTudo();
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function pintarTudo(){
+  if (!EV){ return; }
+  pintarTopo();
+  pintarContadores();
+  if (ABA === 'mesas') pintarMesas();
+  else if (ABA === 'entradas') pintarEntradas();
+  else pintarBusca();
+}
+
+/* ---------- BUSCA ---------- */
+function pintarBusca(){
+  var termo = BUSCA.trim();
+  var html = '<div class="busca">' +
+    '<input id="q" type="search" autocomplete="off" enterkeyhint="search" ' +
+      'placeholder="Digite o nome do convidado" value="' + esc(termo) + '">' +
+    '<div class="hint">' + (termo ? '' : 'Busque pelo nome — a mesa aparece em destaque.') + '</div>' +
+    '</div>';
+
+  if (!termo){
+    var prox = proximosNaoEntraram(8);
+    html += '<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:10px 4px 10px">Ainda não entraram</div>';
+    if (!prox.length){
+      html += '<div class="vazio">Todos os confirmados deste evento já entraram. 🎉</div>';
+    } else {
+      for (var i=0;i<prox.length;i++) html += cartaoConvidado(prox[i]);
+    }
+    $('#corpo').innerHTML = html;
+    ligarBusca();
+    return;
+  }
+
+  var alvo = semAc(termo);
+  var achados = [];
+  for (var j=0;j<LISTA.length;j++){
+    var c = LISTA[j];
+    if (semAc(c.nome).indexOf(alvo) !== -1) achados.push(c);
+  }
+  achados.sort(function(a,b){
+    var pa = semAc(a.nome).indexOf(alvo) === 0 ? 0 : 1;
+    var pb = semAc(b.nome).indexOf(alvo) === 0 ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    return a.nome < b.nome ? -1 : 1;
+  });
+
+  if (achados.length){
+    var conf = achados.filter(function(c){ return c.rsvp === 'confirmado' || c.checkin_em; });
+    var resto = achados.filter(function(c){ return !(c.rsvp === 'confirmado' || c.checkin_em); });
+    var lista = conf.concat(resto);
+    html += '<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:6px 4px 10px">' +
+      lista.length + (lista.length === 1 ? ' resultado' : ' resultados') + '</div>';
+    for (var k=0;k<lista.length;k++) html += cartaoConvidado(lista[k]);
+  } else {
+    html += '<div class="add" onclick="abrirAdd()">' +
+        '<div class="ic">+</div>' +
+        '<div style="flex:1"><div class="t1">Adicionar “' + esc(termo) + '”</div>' +
+        '<div class="t2">Este nome não está na lista — cadastre e libere a entrada na hora.</div></div>' +
+        '<div style="font-size:26px;color:var(--gold);font-weight:700">›</div>' +
+      '</div>' +
+      '<div class="vazio">Nenhum convidado com “' + esc(termo) + '”.</div>';
+  }
+  $('#corpo').innerHTML = html;
+  ligarBusca();
+}
+
+function proximosNaoEntraram(n){
+  var out = [];
+  for (var i=0;i<LISTA.length;i++){
+    var c = LISTA[i];
+    if (c.rsvp === 'confirmado' && !c.checkin_em) out.push(c);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+function cartaoConvidado(c){
+  var p = pessoasDe(c);
+  var entrou = !!c.checkin_em;
+  var mesa = c.mesa ? '<div class="mesa"><span class="k">Mesa</span><span class="n">' + esc(c.mesa) + '</span></div>' : '';
+  var sub = (p > 1 ? p + ' pessoas' : '1 pessoa');
+  if (c.rsvp !== 'confirmado' && !entrou) sub += ' · presença ' + esc(c.rsvp || 'pendente');
+  return '<div class="g' + (entrou ? ' feito' : '') + '">' +
+    '<div class="info">' +
+      '<div class="nm">' + esc(c.nome) + '</div>' +
+      '<div class="sub">' + (entrou ? '✓ entrou às ' + horaDe(c.checkin_em) : sub) + '</div>' +
+    '</div>' +
+    mesa +
+    (entrou
+      ? '<button class="bt" disabled>JÁ ENTROU</button>'
+      : '<button class="bt" onclick="checkin(\'' + esc(c.id) + '\')">ENTRAR</button>') +
+  '</div>';
+}
+
+function ligarBusca(){
+  var q = $('#q');
+  if (!q) return;
+  q.addEventListener('input', function(){
+    BUSCA = q.value;
+    pintarBusca();
+    var n = $('#q');
+    if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  });
+}
+
+/* ---------- MESAS ---------- */
+function pintarMesas(){
+  var grupos = {}, ordem = [];
+  for (var i=0;i<LISTA.length;i++){
+    var c = LISTA[i];
+    if (c.rsvp !== 'confirmado' && !c.checkin_em) continue;
+    var m = c.mesa ? String(c.mesa) : '—';
+    if (!grupos[m]){ grupos[m] = []; ordem.push(m); }
+    grupos[m].push(c);
+  }
+  ordem.sort(function(a,b){
+    var na = parseInt(a,10), nb = parseInt(b,10);
+    if (isNaN(na) && isNaN(nb)) return a < b ? -1 : 1;
+    if (isNaN(na)) return 1;
+    if (isNaN(nb)) return -1;
+    return na - nb;
+  });
+
+  if (!ordem.length){
+    $('#corpo').innerHTML = '<div class="vazio">Nenhum convidado confirmado neste evento.</div>';
+    return;
+  }
+  var html = '';
+  for (var g=0;g<ordem.length;g++){
+    var m = ordem[g], lista = grupos[m];
+    var pes = 0, pres = 0;
+    for (var j=0;j<lista.length;j++){
+      var p = pessoasDe(lista[j]);
+      pes += p;
+      if (lista[j].checkin_em) pres += p;
+    }
+    var pct = pes ? Math.round(pres * 100 / pes) : 0;
+    html += '<div class="mc">' +
+      '<div class="hd">' +
+        '<span class="mt">Mesa</span><span class="num">' + esc(m) + '</span>' +
+        '<span class="pg">' + pres + ' de ' + pes + ' presentes</span>' +
+      '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div>';
+    for (var k=0;k<lista.length;k++){
+      var c = lista[k];
+      var pp = pessoasDe(c);
+      html += '<span class="nm' + (c.checkin_em ? ' done' : '') + '">' +
+        (c.checkin_em ? '✓ ' : '') + esc(c.nome) +
+        (pp > 1 ? ' <small>+' + (pp-1) + '</small>' : '') +
+        '</span>';
+    }
+    html += '</div></div>';
+  }
+  $('#corpo').innerHTML = html;
+}
+
+/* ---------- ENTRADAS ---------- */
+function pintarEntradas(){
+  var dentro = [];
+  for (var i=0;i<LISTA.length;i++){
+    if (LISTA[i].checkin_em) dentro.push(LISTA[i]);
+  }
+  dentro.sort(function(a,b){
+    var ta = new Date(a.checkin_em).getTime() || 0;
+    var tb = new Date(b.checkin_em).getTime() || 0;
+    return tb - ta;
+  });
+  if (!dentro.length){
+    $('#corpo').innerHTML = '<div class="vazio">Nenhuma entrada registrada ainda.</div>';
+    return;
+  }
+  var html = '<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:14px 4px 12px">' +
+    dentro.length + (dentro.length === 1 ? ' entrada' : ' entradas') + ' · mais recentes primeiro</div>';
+  for (var k=0;k<dentro.length && k<80;k++){
+    var c = dentro[k], p = pessoasDe(c);
+    html += '<div class="ec">' +
+      '<span class="hr">' + horaDe(c.checkin_em) + '</span>' +
+      '<span class="nm">' + esc(c.nome) + (p>1 ? ' <span style="color:#6B7280;font-weight:500">· '+p+' pessoas</span>' : '') + '</span>' +
+      (c.mesa ? '<span class="ms">MESA ' + esc(c.mesa) + '</span>' : '') +
+    '</div>';
+  }
+  $('#corpo').innerHTML = html;
+}
+
+/* ============================================================
+   CHECK-IN
+   ============================================================ */
+function acharPorId(id){
+  for (var i=0;i<LISTA.length;i++) if (LISTA[i].id === id) return LISTA[i];
+  return null;
+}
+
+function checkin(id){
+  var c = acharPorId(id);
+  if (!c) return;
+  if (c.checkin_em){ mostrarRes({ ok:false, ja_entrou:true, nome:c.nome, mesa:c.mesa, hora:horaDe(c.checkin_em) }, 'Este nome já entrou.'); return; }
+  if (!ONLINE){
+    mostrarRes({ ok:false, nome:c.nome, erro:'Sem conexão. Conecte o tablet e tente de novo.' });
+    return;
+  }
+  var btns = document.querySelectorAll('.bt');
+  for (var i=0;i<btns.length;i++) btns[i].disabled = true;
+
+  rpc('conv_checkin', { p_token: c.token, p_operador: S.nome }).then(function(r){
+    if (!r || typeof r !== 'object'){
+      mostrarRes({ ok:false, nome:c.nome, erro:'Sem resposta do servidor. Tente de novo.' });
+      return;
+    }
+    if (r.ok){
+      c.checkin_em = new Date().toISOString();
+      guardarEvento(EV, LISTA);
+      mostrarRes(r);
+      carregarLista(true);      /* confirma no servidor sem piscar a tela */
+    } else {
+      mostrarRes(r);
+    }
+  }).catch(function(){
+    marcarOnline(false);
+    for (var j=0;j<btns.length;j++) btns[j].disabled = false;
+    mostrarRes({ ok:false, nome:c.nome, erro:'Sem conexão. A entrada não foi registrada.' });
+  });
+}
+
+/* ---------- RESULTADO (tela cheia) ---------- */
+function mostrarRes(r, extra){
+  if (!r) return;
+  var ok = r.ok === true;
+  var cls = ok ? '' : (r.ja_entrou ? 'warn' : 'bad');
+  var pessoas = 1 + (parseInt(r.acompanhantes,10) || 0);
+  var titulo = ok ? 'Entrada liberada' : (r.ja_entrou ? 'Já entrou' : 'Entrada não liberada');
+  var msg = r.erro || extra || '';
+  if (!ok && r.ja_entrou && r.hora) msg = 'Este nome já entrou às ' + r.hora + '.';
+
+  var h = '<div class="res ' + cls + '" onclick="fecharRes()">' +
+    '<div class="ttl">' + esc(titulo) + '</div>' +
+    '<div class="nm">' + esc(r.nome || '—') + '</div>' +
+    (ok ? '<div class="pp">' + pessoas + (pessoas > 1 ? ' pessoas' : ' pessoa') + '</div>' : '') +
+    (ok && r.mesa ? '<div class="mx"><small>Mesa</small>' + esc(r.mesa) + '</div>' : '') +
+    (ok && r.hora ? '<div class="hr">' + esc(r.hora) + '</div>' : '') +
+    (!ok && msg ? '<div style="font-size:24px;font-weight:600;max-width:760px;line-height:1.35;margin-top:18px">' + esc(msg) + '</div>' : '') +
+    (!ok && r.mesa ? '<div class="mx" style="font-size:38px"><small>Mesa</small>' + esc(r.mesa) + '</div>' : '') +
+    '<button class="okb" onclick="event.stopPropagation();fecharRes()">' + (ok ? 'PRÓXIMO' : 'FECHAR') + '</button>' +
+  '</div>';
+
+  $('#ov').innerHTML = h;
+  if (timerRes) clearTimeout(timerRes);
+  timerRes = setTimeout(fecharRes, ok ? 9000 : 7000);
+}
+
+function fecharRes(){
+  if (timerRes){ clearTimeout(timerRes); timerRes = null; }
+  $('#ov').innerHTML = '';
+  pintarTudo();
+  if (ABA === 'buscar'){ var q = $('#q'); if (q) q.focus(); }
+}
+
+/* ============================================================
+   ADICIONAR (nome fora da lista)
+   ============================================================ */
+function abrirAdd(){
+  var nome = BUSCA.trim();
+  var ops = '';
+  for (var i=1;i<=8;i++) ops += '<option value="' + i + '"' + (i===1?' selected':'') + '>' + i + '</option>';
+  var d = document.createElement('div');
+  d.className = 'sheet';
+  d.id = 'sheetAdd';
+  d.innerHTML = '<div class="box">' +
+      '<h2>Adicionar convidado</h2>' +
+      '<p class="hint">Nome fora da lista: cadastra como <b>confirmado</b> e dá entrada na hora.</p>' +
+      '<div class="cp"><label>Nome</label><input id="adNome" value="' + esc(nome) + '" autocomplete="off"></div>' +
+      '<div class="cp duo">' +
+        '<div><label>Pessoas</label><select id="adPessoas">' + ops + '</select></div>' +
+        '<div><label>Mesa</label><input id="adMesa" inputmode="numeric" placeholder="Ex.: 7"></div>' +
+      '</div>' +
+      '<button class="big" id="adBtn" onclick="addEEntrar()">Cadastrar e dar entrada</button>' +
+      '<button class="big g" onclick="fecharAdd()">Cancelar</button>' +
+    '</div>';
+  d.addEventListener('click', function(e){ if (e.target === d) fecharAdd(); });
+  $('#ov').innerHTML = '';
+  $('#ov').appendChild(d);
+  var i = $('#adNome');
+  if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+
+function fecharAdd(){
+  var d = $('#sheetAdd');
+  if (d) d.parentNode.removeChild(d);
+}
+
+function addEEntrar(){
+  var nome = ($('#adNome').value || '').trim();
+  var pessoas = parseInt($('#adPessoas').value, 10) || 1;
+  var mesa = ($('#adMesa').value || '').trim();
+  if (!nome){ return; }
+  var b = $('#adBtn');
+  if (b){ b.disabled = true; b.textContent = 'Cadastrando...'; }
+
+  rpc('conv_portaria_add', {
+    p_pin: S.pin, p_evento_id: EV.id, p_nome: nome,
+    p_pessoas: pessoas, p_mesa: mesa || null, p_operador: S.nome
+  }).then(function(r){
+    fecharAdd();
+    if (!r || typeof r !== 'object'){
+      mostrarRes({ ok:false, nome:nome, erro:'Sem resposta do servidor.' });
+      return;
+    }
+    if (r.ok || r.ja_entrou){
+      /* entra no cache local na hora */
+      if (r.ok){
+        LISTA.push({
+          id:'local-' + Date.now(), nome:r.nome || nome,
+          acompanhantes: (parseInt(r.acompanhantes,10) || (pessoas-1)),
+          mesa: r.mesa || mesa || null, rsvp:'confirmado',
+          checkin_em: new Date().toISOString(), token:null
+        });
+        guardarEvento(EV, LISTA);
+      }
+      mostrarRes(r);
+      carregarLista(true);
+    } else {
+      mostrarRes(r);
+    }
+  }).catch(function(){
+    fecharAdd();
+    marcarOnline(false);
+    mostrarRes({ ok:false, nome:nome, erro:'Sem conexão. Nada foi cadastrado.' });
+  });
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+(function(){
+  lerCache();
+  var pin = null;
+  try{ pin = localStorage.getItem(LS_PIN); }catch(e){}
+  if (pin){
+    $('#corpo').innerHTML = '<div class="spin"></div>';
+    rpc('conv_login', { p_pin: pin }).then(function(r){
+      if (r && r.ok){
+        S = { pin: pin, nome: r.nome, papel: r.papel };
+        iniciar();
+      } else {
+        try{ localStorage.removeItem(LS_PIN); }catch(e){}
+        telaLogin('');
+      }
+    }).catch(function(){
+      S = { pin: pin, nome:'Recepção', papel:'portaria' };
+      marcarOnline(false);
+      if (Object.keys(CACHE).length) iniciar();
+      else telaLogin('Sem conexão. Conecte o tablet à internet para abrir a lista pela primeira vez.');
+    });
+  } else {
+    telaLogin('');
+  }
+  window.addEventListener('online', function(){ marcarOnline(true); if (EV) carregarLista(true); else carregarEvento(); });
+  window.addEventListener('offline', function(){ marcarOnline(false); });
+})();
+</script>
+</body>
+</html>
