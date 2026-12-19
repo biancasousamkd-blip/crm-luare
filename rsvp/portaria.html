@@ -131,6 +131,33 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold)}
 }
 .nav button.on{color:var(--navy);font-weight:700}
 .nav button .ic{font-size:17px;line-height:1}
+/* ---- cadastrar na hora (nome fora da lista) ---- */
+.addcard{
+  display:flex;align-items:center;gap:11px;padding:13px 14px;margin-top:8px;cursor:pointer;
+  background:linear-gradient(135deg,#FFFDF8,#FBF2E1);
+  border:1.5px solid var(--gold);border-radius:13px;
+  box-shadow:0 2px 10px rgba(198,161,91,.18);
+}
+.addcard:active{transform:scale(.995)}
+.addcard .ac-ic{
+  width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;
+}
+.addcard .ac-tx{flex:1;min-width:0}
+.addcard .ac-tx b{display:block;font-size:14px;color:var(--navy);font-weight:700;line-height:1.35;word-break:break-word}
+.addcard .ac-tx span{font-size:11.5px;color:#8A6A33}
+.addcard .ac-ar{font-size:21px;color:var(--gold);flex:none}
+.sheet{
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:80;
+  background:rgba(12,18,32,.62);display:flex;align-items:flex-end;
+}
+.sheet .box{
+  background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;
+}
+.sheet h2{font-family:Georgia,serif;font-size:19px;color:var(--navy);margin:0 0 4px;font-weight:400}
+.sheet .hint{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.5}
+.sheet .aviso{font-size:11.5px;color:#8A5A18;background:#FBF1E2;border-radius:9px;padding:8px 10px;margin:0 0 12px;line-height:1.5}
 .vazio{text-align:center;padding:34px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
 .oculto{display:none!important}
 .spin{width:26px;height:26px;border:2.5px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:g .8s linear infinite;margin:34px auto}
@@ -327,7 +354,15 @@ function buscarConv(enter){
 
   const achou = conf.filter(x => x.nome.toLowerCase().indexOf(q) !== -1).slice(0, 8);
   if (!achou.length){
-    box.innerHTML = '<p class="sub" style="margin:8px 0 0">Nenhum confirmado com esse nome.</p>';
+    const nomeNovo = ($('#busca').value || '').trim();
+    box.innerHTML =
+      '<p class="sub" style="margin:8px 0 0">Nenhum confirmado com esse nome.</p>' +
+      '<div class="addcard" onclick="abrirAdd(' + JSON.stringify(nomeNovo).replace(/"/g,'&quot;') + ')">' +
+        '<div class="ac-ic">＋</div>' +
+        '<div class="ac-tx"><b>Adicionar “' + esc(nomeNovo) + '”</b>' +
+          '<span>Não está na lista · cadastrar e dar entrada</span></div>' +
+        '<div class="ac-ar">›</div>' +
+      '</div>';
     return;
   }
   if (enter && achou.length === 1){ confirmarManual(achou[0].id); return; }
@@ -526,6 +561,73 @@ function confirmarManual(id){
   if (!c) return;
   if (c.checkin_em){ mostrarResultado({ ok:false, ja_entrou:true, nome:c.nome, mesa:c.mesa }, 'Este ingresso já entrou.'); return; }
   fazerCheckin(c.token);
+}
+
+/* ---------- CADASTRAR NA HORA (nome fora da lista) ---------- */
+function abrirAdd(nome){
+  nome = String(nome || '').trim();
+  if (!nome) return;
+  let ops = '';
+  for (let i = 1; i <= 6; i++){
+    ops += '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + i + '</option>';
+  }
+
+  const d = document.createElement('div');
+  d.className = 'sheet';
+  d.id = 'sheetAdd';
+  d.innerHTML =
+    '<div class="box">' +
+      '<h2>Cadastrar e dar entrada</h2>' +
+      '<p class="hint">Este nome não está na lista. O cadastro entra como <b>confirmado</b> e a entrada é liberada na hora.</p>' +
+      '<div class="campo"><label>Nome</label><input id="adNome" value="' + esc(nome) + '"></div>' +
+      '<div class="campo"><label>Pessoas (convidado + acompanhantes)</label>' +
+        '<select id="adPessoas">' + ops + '</select></div>' +
+      '<div class="campo"><label>Mesa</label><input id="adMesa" placeholder="Ex.: 9" inputmode="numeric"></div>' +
+      '<button class="btn p" id="adBtn" onclick="cadastrarEEntrar()">Cadastrar e entrar</button>' +
+      '<div class="space"></div>' +
+      '<button class="btn g" onclick="fecharAdd()">Cancelar</button>' +
+    '</div>';
+
+  d.addEventListener('click', e => { if (e.target === d) fecharAdd(); });
+  document.body.appendChild(d);
+  const i = $('#adNome');
+  if (i){ i.focus(); }
+}
+
+function fecharAdd(){
+  const d = $('#sheetAdd');
+  if (d) d.remove();
+}
+
+function cadastrarEEntrar(){
+  const nome = ($('#adNome').value || '').trim();
+  if (!nome){ toast('Informe o nome.', 'erro'); return; }
+  const pessoas = parseInt($('#adPessoas').value, 10) || 1;
+  const mesa = ($('#adMesa').value || '').trim() || null;
+  const btn = $('#adBtn');
+  if (btn){ btn.disabled = true; btn.textContent = 'Cadastrando...'; }
+
+  rpc('conv_portaria_add', {
+    p_pin: S.pin, p_evento_id: EV_SEL, p_nome: nome,
+    p_pessoas: pessoas, p_mesa: mesa, p_operador: S.nome
+  }).then(r => {
+    if (!r || typeof r !== 'object'){
+      if (btn){ btn.disabled = false; btn.textContent = 'Cadastrar e entrar'; }
+      toast('Sem conexão.', 'erro'); return;
+    }
+    fecharAdd();
+    if (r.ok){
+      carregarEvento(EV_SEL).catch(() => {});
+      mostrarResultado(r);
+    } else if (r.ja_entrou){
+      mostrarResultado(r, r.erro);
+    } else {
+      toast(r.erro || 'Não cadastrou.', 'erro');
+    }
+  }).catch(() => {
+    if (btn){ btn.disabled = false; btn.textContent = 'Cadastrar e entrar'; }
+    toast('Sem conexão.', 'erro');
+  });
 }
 
 /* ---------- FILA OFFLINE ---------- */
