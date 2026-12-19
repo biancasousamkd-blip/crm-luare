@@ -1,11 +1,11 @@
 /* Luare Financeiro — service worker */
-const VERSAO = 'luare-fin-v1';
+const VERSAO = 'luare-fin-v2';
 const CASCO = [
   '/crm-luare/financeiro/',
   '/crm-luare/financeiro/index.html',
-  '/crm-luare/financeiro/fin.css?v=20261218a',
-  '/crm-luare/financeiro/fin-api.js?v=20261218a',
-  '/crm-luare/financeiro/fin-app.js?v=20261218a'
+  '/crm-luare/financeiro/fin.css?v=20261219a',
+  '/crm-luare/financeiro/fin-api.js?v=20261219a',
+  '/crm-luare/financeiro/fin-app.js?v=20261219a'
 ];
 
 self.addEventListener('install', e => {

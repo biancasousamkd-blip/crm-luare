@@ -69,8 +69,9 @@ function menuDoPapel() {
   if (FIN.admin()) {
     return [
       ['resumo', 'Resumo'],
+      ['eventos', 'Custo por evento'],
+      ['despesas', 'Despesas por mês'],
       ['apagar', 'Contas a pagar'],
-      ['pagas', 'Despesas pagas'],
       ['relatorio', 'Relatório do mês'],
       ['visao', 'Visão do Roan'],
       ['conta', 'Conta'],
@@ -98,8 +99,9 @@ function ir(pg) {
   const el = document.getElementById('pg-' + pg);
   if (el) el.classList.remove('oculto');
   if (pg === 'resumo') desenharResumo();
+  if (pg === 'eventos') desenharEventos();
+  if (pg === 'despesas') desenharDespesas();
   if (pg === 'apagar') desenharAPagar();
-  if (pg === 'pagas') desenharPagas();
   if (pg === 'relatorio') desenharRelatorio();
   if (pg === 'conta') desenharConta();
   if (pg === 'visao') desenharVisaoRoan();
@@ -243,54 +245,332 @@ async function desenharAPagar() {
   }
 }
 
-/* ---------------- despesas pagas (admin) ---------------- */
-async function desenharPagas() {
-  const el = document.getElementById('pg-pagas');
+/* ---------------- custo por evento ---------------- */
+async function desenharEventos() {
+  const el = document.getElementById('pg-eventos');
   el.innerHTML = '<div class="cartao"><span class="sub">Carregando…</span></div>';
   try {
-    const lista = await FIN.listar('pago', mesRef);
-    const [a, m] = mesRef.split('-');
-    const total = lista.filter(l => l.tipo === 'saida')
-      .reduce((s, l) => s + Number(l.valor), 0);
+    const lista = await FIN.rpc('fin_eventos', { p_token: FIN.token });
+    const comCusto = lista.filter(e => Number(e.custo_total) > 0);
+    const lucro = comCusto.filter(e => Number(e.resultado) > 0);
+    const prejuizo = comCusto.filter(e => Number(e.resultado) < 0);
 
     el.innerHTML = `
       <div class="cartao-topo">
         <div>
-          <h2>Despesas pagas — ${MESES[Number(m) - 1]}/${a}</h2>
-          <span class="sub">${lista.filter(l => l.tipo === 'saida').length} saída(s) · total ${brl(total)}</span>
+          <h2>Custo por evento</h2>
+          <span class="sub">Quanto entrou, quanto foi gasto com pessoal e material, e o resultado de cada evento</span>
         </div>
-        <div class="filtros" style="margin:0">
-          <input type="month" id="mesSelP" value="${mesRef}">
-          <button class="btn primario" onclick="novoLancamento()">＋ Lançamento</button>
-        </div>
+        <button class="btn primario" onclick="novoLancamento()">＋ Custo de evento</button>
       </div>
+
+      <div class="kpis">
+        <div class="kpi ok"><div class="rot">Eventos com lucro</div>
+          <div class="val">${lucro.length}</div>
+          <div class="pe">${brl0(lucro.reduce((s, e) => s + Number(e.resultado), 0))} de resultado</div></div>
+        <div class="kpi"><div class="rot">Com custo lançado</div>
+          <div class="val">${comCusto.length}</div>
+          <div class="pe">de ${lista.length} eventos</div></div>
+        <div class="kpi ${prejuizo.length ? 'bad' : 'ok'}"><div class="rot">Com prejuízo</div>
+          <div class="val">${prejuizo.length}</div>
+          <div class="pe">${brl0(prejuizo.reduce((s, e) => s + Number(e.resultado), 0))}</div></div>
+        <div class="kpi warn"><div class="rot">Sem custo lançado</div>
+          <div class="val">${lista.length - comCusto.length}</div>
+          <div class="pe">de ${lista.length} eventos</div></div>
+      </div>
+
       <div class="cartao">
-        ${lista.length ? `
-        <table class="tab"><thead><tr>
-          <th>Data</th><th>Descrição</th><th>Categoria</th>
-          <th>Conta</th><th>Forma</th><th class="num">Valor</th><th></th>
+        <h3>Eventos</h3>
+        <span class="sub">Clique em um evento para lançar custo e ver o relatório dele</span>
+        <table class="tab" style="margin-top:12px"><thead><tr>
+          <th>Data</th><th>Cliente</th><th class="num">Recebido</th>
+          <th class="num">Pessoal</th><th class="num">Material</th>
+          <th class="num">Custo</th><th class="num">Resultado</th><th></th>
         </tr></thead><tbody>
-        ${lista.map(l => `<tr>
+        ${lista.map(e => {
+          const r = Number(e.resultado);
+          const semCusto = Number(e.custo_total) === 0;
+          return `<tr>
+            <td style="white-space:nowrap">${dt(e.data)}</td>
+            <td class="forte">${esc(e.cliente || '—')}
+              <span class="sub" style="display:block">${esc(e.status)} · ${e.convidados || 0} conv.</span></td>
+            <td class="num">${brl(e.recebido)}</td>
+            <td class="num">${semCusto ? '—' : brl(e.custo_pessoal)}</td>
+            <td class="num">${semCusto ? '—' : brl(e.custo_material)}</td>
+            <td class="num forte">${brl(e.custo_total)}</td>
+            <td class="num forte" style="color:${semCusto ? 'var(--mut)' : (r >= 0 ? 'var(--ok)' : 'var(--bad)')}">
+              ${semCusto ? '—' : brl(r)}</td>
+            <td style="text-align:right">
+              <button class="btn mini primario" onclick="abrirEvento('${e.id}')">Abrir</button>
+            </td></tr>`;
+        }).join('')}
+        </tbody></table>
+      </div>`;
+  } catch (e) {
+    el.innerHTML = `<div class="cartao"><div class="erro">${esc(e.message)}</div></div>`;
+  }
+}
+
+let _eventoAberto = null;
+
+async function abrirEvento(id) {
+  _eventoAberto = id;
+  try {
+    const d = await FIN.rpc('fin_evento_detalhe', { p_token: FIN.token, p_evento_id: id });
+    const ev = d.evento || {};
+    const lcs = d.lancamentos || [];
+
+    const entradas = lcs.filter(l => l.tipo === 'entrada');
+    const saidas = lcs.filter(l => l.tipo === 'saida');
+    const recebido = entradas.filter(l => l.status === 'pago')
+      .reduce((s, l) => s + Number(l.valor), 0);
+    const pessoal = saidas.filter(l => l.grupo === 'pessoal')
+      .reduce((s, l) => s + Number(l.valor), 0);
+    const material = saidas.filter(l => l.grupo === 'material')
+      .reduce((s, l) => s + Number(l.valor), 0);
+    const outros = saidas.filter(l => !['pessoal', 'material'].includes(l.grupo))
+      .reduce((s, l) => s + Number(l.valor), 0);
+    const custo = pessoal + material + outros;
+    const resultado = recebido - custo;
+    const contratado = Number(ev.contratado) || 0;
+    const margem = contratado ? Math.round(resultado / contratado * 100) : 0;
+
+    abrirModal(`
+      <h3>${esc(ev.cliente || 'Evento')}</h3>
+      <span class="sub">${dt(ev.data)} · ${ev.convidados || 0} convidados · contrato ${brl(contratado)}</span>
+
+      <div class="kpis" style="margin:16px 0">
+        <div class="kpi ok"><div class="rot">Recebido</div><div class="val">${brl0(recebido)}</div></div>
+        <div class="kpi bad"><div class="rot">Gasto</div><div class="val">${brl0(custo)}</div></div>
+        <div class="kpi ${resultado >= 0 ? 'ok' : 'bad'}"><div class="rot">Resultado</div>
+          <div class="val">${brl0(resultado)}</div>
+          <div class="pe">${custo ? (resultado >= 0 ? 'lucro' : 'prejuízo') + ' de ' + Math.abs(margem) + '%' : 'sem custo lançado'}</div></div>
+      </div>
+
+      <table class="tab"><tbody>
+        <tr><td>Pessoal (equipe, freelancer, diárias)</td>
+          <td class="num forte">${brl(pessoal)}</td></tr>
+        <tr><td>Material (buffet, decoração, mobiliário, insumos)</td>
+          <td class="num forte">${brl(material)}</td></tr>
+        <tr><td>Outros custos do evento</td><td class="num forte">${brl(outros)}</td></tr>
+        <tr><td class="forte">Total gasto</td><td class="num forte">${brl(custo)}</td></tr>
+      </tbody></table>
+
+      <h3 style="margin-top:20px">Lançamentos do evento</h3>
+      ${lcs.length ? `<table class="tab"><thead><tr>
+        <th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th>
+      </tr></thead><tbody>
+      ${lcs.map(l => `<tr>
+        <td style="white-space:nowrap">${dt(l.data)}</td>
+        <td>${esc(l.descricao)}</td>
+        <td><span class="etiqueta ${l.tipo === 'entrada' ? 'ok' : 'neutra'}">
+          ${esc(l.categoria || (l.tipo === 'entrada' ? 'recebimento' : 'sem categoria'))}</span></td>
+        <td class="num forte" style="color:${l.tipo === 'entrada' ? 'var(--ok)' : 'var(--txt)'}">
+          ${l.tipo === 'entrada' ? '+' : '−'}${brl(l.valor)}</td>
+        <td style="text-align:right">
+          <button class="btn mini perigo" onclick="apagarLancamento('${l.id}', 'evento')">✕</button>
+        </td></tr>`).join('')}
+      </tbody></table>` : '<div class="vazio">Nenhum lançamento ainda.</div>'}
+
+      <div class="acoes-modal">
+        <button class="btn" onclick="fecharModal()">Fechar</button>
+        <button class="btn primario" onclick="custoDoEvento('${ev.id}', '${esc(ev.cliente || '')}')">
+          ＋ Lançar custo deste evento</button>
+      </div>`);
+  } catch (e) { avisar('Não deu: ' + e.message, 'bad'); }
+}
+
+function custoDoEvento(eventoId, cliente) {
+  const grupos = [
+    ['pessoal', 'Pessoal — equipe, freelancer, diária'],
+    ['material', 'Material — buffet, decoração, insumos'],
+    ['estrutura', 'Estrutura / outros']
+  ];
+  const cats = (FIN.apoio && FIN.apoio.categorias) || [];
+  const optCats = g => cats.filter(c => c.tipo === 'saida' && (g === 'estrutura'
+      ? ['estrutura', 'outros'].includes(c.grupo) : c.grupo === g))
+    .map(c => `<option>${esc(c.nome)}</option>`).join('');
+
+  abrirModal(`
+    <h3>Custo do evento</h3>
+    <span class="sub">${esc(cliente)}</span>
+
+    <label>Grupo do custo</label>
+    <select id="ceGrupo" onchange="mudaGrupoCusto()">
+      ${grupos.map(([k, t], i) => `<option value="${k}" ${i === 0 ? 'selected' : ''}>${t}</option>`).join('')}
+    </select>
+
+    <label>Categoria</label>
+    <select id="ceCat">${optCats('pessoal')}</select>
+
+    <label>Descrição</label>
+    <input id="ceDesc" placeholder="Ex.: 3 diaristas, buffet, decoração, bolo">
+
+    <div class="linha2">
+      <div><label>Valor (R$)</label>
+        <input id="ceValor" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>Data</label>
+        <input type="date" id="ceData" value="${hoje()}"></div>
+    </div>
+
+    <div class="linha2">
+      <div><label>Forma de pagamento</label>
+        <select id="ceForma">
+          <option value="">—</option>
+          <option>PIX</option><option>Dinheiro</option><option>Cartão de crédito</option>
+          <option>Cartão de débito</option><option>Boleto</option><option>Transferência</option>
+        </select></div>
+      <div><label>Situação</label>
+        <select id="ceStatus">
+          <option value="pago">Já pago</option>
+          <option value="a_pagar">A pagar</option>
+        </select></div>
+    </div>
+
+    <label>Fornecedor / pessoa</label>
+    <input id="ceForn" placeholder="opcional">
+
+    <div class="acoes-modal">
+      <button class="btn" onclick="fecharModal()">Cancelar</button>
+      <button class="btn primario" onclick="salvarCustoEvento('${eventoId}')">Lançar</button>
+    </div>`);
+}
+
+function mudaGrupoCusto() {
+  const g = document.getElementById('ceGrupo').value;
+  const cats = (FIN.apoio && FIN.apoio.categorias) || [];
+  const lista = cats.filter(c => c.tipo === 'saida' && (g === 'estrutura'
+    ? ['estrutura', 'outros'].includes(c.grupo) : c.grupo === g));
+  document.getElementById('ceCat').innerHTML =
+    lista.map(c => `<option>${esc(c.nome)}</option>`).join('');
+}
+
+async function salvarCustoEvento(eventoId) {
+  const descricao = document.getElementById('ceDesc').value.trim();
+  const valor = parseFloat(document.getElementById('ceValor').value);
+  const data = document.getElementById('ceData').value;
+  if (!descricao) return avisar('Falta a descrição.', 'bad');
+  if (!valor || valor <= 0) return avisar('Falta o valor.', 'bad');
+
+  try {
+    await FIN.criar({
+      data, tipo: 'saida', descricao, valor,
+      categoria: document.getElementById('ceCat').value,
+      forma: document.getElementById('ceForma').value || null,
+      status: document.getElementById('ceStatus').value,
+      fornecedor: document.getElementById('ceForn').value.trim() || null,
+      evento_id: eventoId
+    });
+    fecharModal(); avisar('Custo lançado no evento.', 'ok');
+    desenharEventos();
+  } catch (e) { avisar('Não deu: ' + e.message, 'bad'); }
+}
+
+/* ---------------- despesas por mês ---------------- */
+let mesDesp = null;
+
+async function desenharDespesas() {
+  const el = document.getElementById('pg-despesas');
+  el.innerHTML = '<div class="cartao"><span class="sub">Carregando…</span></div>';
+  try {
+    const d = await FIN.rpc('fin_despesas_mes',
+      { p_token: FIN.token, p_mes: mesDesp || null });
+
+    const meses = d.meses || [];
+    if (!mesDesp) mesDesp = d.mes;
+    const itens = d.do_mes || [];
+
+    const mesSel = meses.find(m => m.mes === mesDesp) || {};
+    const pago = itens.filter(l => l.status === 'pago')
+      .reduce((s, l) => s + Number(l.valor), 0);
+    const aberto = itens.filter(l => l.status === 'a_pagar')
+      .reduce((s, l) => s + Number(l.valor), 0);
+
+    const nomeMes = m => {
+      const [a, mm] = m.split('-');
+      return MESES[Number(mm) - 1] + '/' + a;
+    };
+
+    el.innerHTML = `
+      <div class="cartao-topo">
+        <div>
+          <h2>Despesas por mês</h2>
+          <span class="sub">Todos os meses, com o que já foi pago e o que está em aberto</span>
+        </div>
+        <button class="btn primario" onclick="novoLancamento()">＋ Despesa</button>
+      </div>
+
+      <div class="cartao">
+        <h3>Meses</h3>
+        <table class="tab" style="margin-top:10px"><thead><tr>
+          <th>Mês</th><th class="num">Lançamentos</th>
+          <th class="num">Pago</th><th class="num">Em aberto</th><th></th>
+        </tr></thead><tbody>
+        ${meses.map(m => `<tr style="${m.mes === mesDesp ? 'background:#f4f7fb' : ''}">
+          <td class="forte">${nomeMes(m.mes)}</td>
+          <td class="num">${m.qtd}</td>
+          <td class="num" style="color:var(--ok)">${brl(m.pago || 0)}</td>
+          <td class="num" style="color:${Number(m.aberto) > 0 ? 'var(--warn)' : 'var(--mut)'}">
+            ${brl(m.aberto || 0)}</td>
+          <td style="text-align:right">
+            <button class="btn mini ${m.mes === mesDesp ? 'primario' : ''}"
+              onclick="mesDesp='${m.mes}';desenharDespesas()">Ver</button></td>
+        </tr>`).join('') || '<tr><td colspan="5"><div class="vazio">Nenhuma despesa lançada.</div></td></tr>'}
+        </tbody></table>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo">
+          <div><h3>${mesDesp ? nomeMes(mesDesp) : 'Mês'}</h3>
+            <span class="sub">${itens.length} lançamento(s)</span></div>
+          <div class="filtros" style="margin:0">
+            <select id="filtroSit" onchange="filtrarDesp()">
+              <option value="todas">Tudo</option>
+              <option value="pago">Só quitado</option>
+              <option value="a_pagar">Só em aberto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi ok"><div class="rot">Quitado</div><div class="val">${brl0(pago)}</div></div>
+          <div class="kpi warn"><div class="rot">Em aberto</div><div class="val">${brl0(aberto)}</div></div>
+          <div class="kpi"><div class="rot">Total do mês</div><div class="val">${brl0(pago + aberto)}</div></div>
+        </div>
+
+        <div id="listaDesp">
+        ${itens.length ? `<table class="tab"><thead><tr>
+          <th>Data</th><th>Descrição</th><th>Categoria</th>
+          <th class="num">Valor</th><th>Situação</th><th></th>
+        </tr></thead><tbody>
+        ${itens.map(l => `<tr data-sit="${l.status}">
           <td style="white-space:nowrap">${dt(l.pago_em || l.data)}</td>
           <td>${esc(l.descricao)}
             ${l.cliente ? `<span class="sub" style="display:block">${esc(l.cliente)}</span>` : ''}</td>
           <td><span class="etiqueta neutra">${esc(l.categoria || 'sem categoria')}</span></td>
-          <td>${esc(l.conta || '—')}</td>
-          <td>${esc(l.forma_pagamento || '—')}</td>
-          <td class="num forte" style="color:${l.tipo === 'entrada' ? 'var(--ok)' : 'var(--txt)'}">
-            ${l.tipo === 'entrada' ? '+' : ''}${brl(l.valor)}</td>
+          <td class="num forte">${brl(l.valor)}</td>
+          <td><span class="etiqueta ${l.status === 'pago' ? 'ok' : 'aberta'}">
+            ${l.status === 'pago' ? 'quitado' : 'em aberto'}</span></td>
           <td style="text-align:right;white-space:nowrap">
+            ${l.status === 'a_pagar'
+              ? `<button class="btn mini primario" onclick="darBaixa('${l.id}', ${l.valor})">Pago</button>`
+              : ''}
             <button class="btn mini" onclick="editarLancamento('${l.id}')">Editar</button>
             <button class="btn mini perigo" onclick="apagarLancamento('${l.id}')">✕</button>
           </td></tr>`).join('')}
-        </tbody></table>` :
-        '<div class="vazio"><span class="grande">—</span>Nada lançado neste mês.</div>'}
+        </tbody></table>` : '<div class="vazio">Nada neste mês.</div>'}
+        </div>
       </div>`;
-
-    document.getElementById('mesSelP').onchange = e => { mesRef = e.target.value; desenharPagas(); };
   } catch (e) {
     el.innerHTML = `<div class="cartao"><div class="erro">${esc(e.message)}</div></div>`;
   }
+}
+
+function filtrarDesp() {
+  const f = document.getElementById('filtroSit').value;
+  document.querySelectorAll('#listaDesp tbody tr').forEach(tr => {
+    tr.style.display = (f === 'todas' || tr.dataset.sit === f) ? '' : 'none';
+  });
 }
 
 /* ---------------- relatório do mês ---------------- */
@@ -702,7 +982,8 @@ async function confirmarBaixa(id) {
   } catch (e) { avisar('Não deu: ' + e.message, 'bad'); }
 }
 
-function apagarLancamento(id) {
+function apagarLancamento(id, onde) {
+  window._apagarOnde = onde || null;
   abrirModal(`
     <h3>Apagar lançamento</h3>
     <p class="sub">Isso remove o registro. Não dá para desfazer.</p>
@@ -717,6 +998,9 @@ async function confirmarApagar(id) {
   try {
     await FIN.apagar(id);
     fecharModal(); avisar('Apagado.', 'ok');
+    const onde = window._apagarOnde || 'apagar';
+    window._apagarOnde = null;
+    if (onde === 'evento' && _eventoAberto) { abrirEvento(_eventoAberto); desenharEventos(); return; }
     ir(document.querySelector('#menu button.ativo')?.dataset.pg || 'apagar');
   } catch (e) { avisar('Não deu: ' + e.message, 'bad'); }
 }
