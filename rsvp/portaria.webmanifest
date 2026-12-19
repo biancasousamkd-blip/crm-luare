@@ -1,0 +1,50 @@
+{
+  "name": "Luare Portaria",
+  "short_name": "Portaria",
+  "id": "/crm-luare/rsvp/",
+  "start_url": "/crm-luare/rsvp/portaria.html",
+  "scope": "/crm-luare/rsvp/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF7F0",
+  "theme_color": "#1B2A4A",
+  "lang": "pt-BR",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "description": "Lista de presença e check-in da Luare Eventos",
+  "icons": [
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/portaria-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/portaria-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/portaria-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Portaria",
+      "short_name": "Portaria",
+      "url": "/crm-luare/rsvp/portaria.html",
+      "icons": [
+        {
+          "src": "https://cpvqnvonltcuzsnoigci.supabase.co/storage/v1/object/public/pwa-luare/portaria-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
