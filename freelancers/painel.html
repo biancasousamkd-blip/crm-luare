@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freelancers · LUARE</title>
+<meta name="theme-color" content="#0A253E">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A253E;--navy2:#0E2E4B;--gold:#B08145;--gold-hi:#D6AC72;--cream:#F6F7EC;--muted:#8FA0B3;--line:rgba(176,129,69,.28);
+    --serif:'Merriweather',Georgia,serif;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--sans);line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 50px}
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  h1{font-family:var(--serif);font-size:22px;font-weight:400;margin:16px 0 4px}
+  h1 em{font-style:italic;color:var(--gold-hi)}
+  .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+  label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:7px}
+  input{width:100%;font-family:var(--sans);font-size:16px;color:var(--cream);background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(255,255,255,.13);border-radius:11px;padding:13px 14px;outline:none;min-height:48px}
+  input:focus{border-color:var(--gold)}
+  button{font-family:var(--sans);border:0;border-radius:11px;padding:13px 18px;font-size:14.5px;font-weight:700;cursor:pointer}
+  .bt{background:var(--gold);color:#fff;width:100%}
+  .bt.sec{background:rgba(255,255,255,.08);color:var(--cream);width:auto;font-weight:600;font-size:12.5px;padding:9px 13px}
+  .kpis{display:flex;gap:9px;margin:14px 0}
+  .kpi{flex:1;background:var(--navy2);border:1px solid var(--line);border-radius:13px;padding:13px 10px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:var(--gold-hi);line-height:1}
+  .kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700;
+    text-align:left;padding:8px 6px;border-bottom:1px solid rgba(176,129,69,.3);white-space:nowrap}
+  td{padding:10px 6px;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:middle}
+  td.n{font-weight:600;color:#E7EDF5}
+  td.t{font-size:12.5px;color:#AFC0D1;white-space:nowrap}
+  .cam{display:inline-block;min-width:36px;text-align:center;background:rgba(176,129,69,.13);
+    border:1px solid rgba(176,129,69,.35);border-radius:7px;padding:3px 7px;font-size:12px;font-weight:700;color:var(--gold-hi)}
+  .x{background:transparent;color:#7C8B9E;font-size:15px;padding:4px 8px;font-weight:400}
+  .x:hover{color:#FF9AA6}
+  .aviso{font-size:12.5px;padding:11px 13px;border-radius:10px;margin:10px 0;line-height:1.5}
+  .ok{background:rgba(46,125,91,.15);border:1px solid rgba(46,125,91,.4);color:#9FE0C4}
+  .off{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#93A0B1}
+  .erro{color:#FF9AA6;font-size:13px;margin-top:8px}
+  .esconder{display:none!important}
+  .vazio{text-align:center;color:#7C8B9E;font-size:13px;padding:26px 10px;line-height:1.6}
+  .links{font-size:12px;color:#8FA0B3;line-height:1.7;margin:8px 0 0}
+  .links b{color:var(--cream);font-weight:600}
+  footer{text-align:center;font-size:11px;color:#5E6B7E;padding:26px 0 6px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login">
+    <h1>Cadastro de <em>freelancers</em></h1>
+    <p class="sub">Painel da equipe LUARE · lista de quem se cadastrou.</p>
+    <div class="card">
+      <label for="pin">PIN de acesso</label>
+      <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+      <div id="erroLogin" class="erro esconder"></div>
+      <button class="bt" id="btEntrar" style="margin-top:12px">Entrar</button>
+    </div>
+  </div>
+
+  <div id="painel" class="esconder">
+    <div class="topo">
+      <div>
+        <h1 style="margin:0">Freelancers</h1>
+        <p class="sub" style="margin:2px 0 0" id="atualizado">—</p>
+      </div>
+      <button class="bt sec" id="btSair">Sair</button>
+    </div>
+
+    <div id="avisoEstado"></div>
+
+    <div class="kpis">
+      <div class="kpi"><b id="kTotal">0</b><span>Cadastrados</span></div>
+      <div class="kpi"><b id="kHoje">0</b><span>Hoje</span></div>
+      <div class="kpi"><b id="kSemana">0</b><span>7 dias</span></div>
+    </div>
+
+    <div class="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <button class="bt sec" id="btAtualizar">Atualizar</button>
+      <button class="bt sec" id="btCsv">Baixar CSV</button>
+      <button class="bt sec" id="btCopiar">Copiar link do cadastro</button>
+      <button class="bt sec" id="btEstado">Fechar cadastro</button>
+    </div>
+
+    <div class="card" id="camisasCard">
+      <label style="margin-bottom:10px">Camisas por tamanho</label>
+      <div id="camisas" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+    </div>
+
+    <div class="card">
+      <div id="lista"></div>
+    </div>
+    <footer>LUARE EVENTOS · Porque celebrar importa</footer>
+  </div>
+</div>
+
+<script>
+const SB='https://cpvqnvonltcuzsnoigci.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwdnFudm9ubHRjdXpzbm9pZ2NpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0Mjg2NDIsImV4cCI6MjEwOTAwNDY0Mn0.cO7VJhpDEIw9kHwAnZfFFi0jreoA7BHp5fnxNyTAJzs';
+const LINK='https://biancasousamkd-blip.github.io/crm-luare/freelancers/';
+const $=function(s){return document.querySelector(s)};
+const $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+let PIN='', DADOS=null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+async function rpc(nome,corpo){
+  const r=await fetch(SB+'/rest/v1/rpc/'+nome,{method:'POST',
+    headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(corpo),cache:'no-store'});
+  const j=await r.json().catch(function(){return {}});
+  if(!r.ok) throw new Error(j.message||('HTTP '+r.status));
+  return j;
+}
+
+function dataBR(iso){
+  if(!iso) return '—';
+  const p=String(iso).slice(0,10).split('-');
+  return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : iso;
+}
+function telBR(t){
+  const v=String(t||'').replace(/\D/g,'');
+  if(v.length===11) return '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+  if(v.length===10) return '('+v.slice(0,2)+') '+v.slice(2,6)+'-'+v.slice(6);
+  return t;
+}
+
+async function carregar(){
+  DADOS=await rpc('freela_listar',{p_pin:PIN});
+  $('#login').classList.add('esconder');
+  $('#painel').classList.remove('esconder');
+  pintar();
+}
+
+function pintar(){
+  const L=(DADOS.lista||[]).slice();
+  const hoje=new Date().toISOString().slice(0,10);
+  const sete=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+  $('#kTotal').textContent=L.length;
+  $('#kHoje').textContent=L.filter(function(x){return String(x.criado_em||'').slice(0,10)===hoje;}).length;
+  $('#kSemana').textContent=L.filter(function(x){return String(x.criado_em||'').slice(0,10)>=sete;}).length;
+
+  const ab=DADOS.aberto!==false;
+  $('#avisoEstado').innerHTML='<div class="aviso '+(ab?'ok':'off')+'">'+
+    (ab?'O link de cadastro está <b>aberto</b> — quem tiver o endereço consegue se cadastrar.':'O link está <b>fechado</b>: a página avisa e ninguém consegue enviar cadastro.')+'</div>';
+  $('#btEstado').textContent=ab?'Fechar cadastro':'Abrir cadastro';
+
+  const pc=DADOS.por_camisa||{};
+  const ordem=['PP','P','M','G','GG','XG','EXG'];
+  $('#camisas').innerHTML=ordem.filter(function(c){return pc[c];}).map(function(c){
+    return '<span class="cam"><span style="font-size:10px;letter-spacing:.1em;color:var(--gold)">'+c+'</span> '+pc[c]+'</span>';
+  }).join('')||'<span style="color:#7C8B9E;font-size:13px">Nenhuma camisa para separar ainda.</span>';
+
+  if(!L.length){
+    $('#lista').innerHTML='<div class="vazio">Ninguém se cadastrou ainda.<br>Quando alguém preencher o link, aparece aqui.</div>';
+  } else {
+    let h='<table><thead><tr><th>Nome</th><th>Telefone</th><th style="text-align:center">Camisa</th><th>Cadastro</th><th></th></tr></thead><tbody>';
+    L.forEach(function(p){
+      h+='<tr data-id="'+esc(p.id)+'">'+
+        '<td class="n">'+esc(p.nome)+'</td>'+
+        '<td class="t"><a href="https://wa.me/55'+esc(String(p.telefone).replace(/\D/g,''))+'" target="_blank" rel="noopener" style="color:#D6AC72;text-decoration:none">'+esc(telBR(p.telefone))+'</a></td>'+
+        '<td style="text-align:center"><span class="cam">'+esc(p.camisa)+'</span></td>'+
+        '<td class="t">'+dataBR(p.criado_em)+'</td>'+
+        '<td style="text-align:right"><button class="x" data-x="'+esc(p.id)+'" title="Remover">✕</button></td>'+
+      '</tr>';
+    });
+    h+='</tbody></table>';
+    $('#lista').innerHTML=h;
+    $$('[data-x]').forEach(function(b){
+      b.addEventListener('click',async function(){
+        if(!confirm('Remover este cadastro da lista?')) return;
+        try{ await rpc('freela_excluir',{p_pin:PIN,p_id:b.getAttribute('data-x')}); await carregar(); }
+        catch(e){ alert('Não consegui remover: '+e.message); }
+      });
+    });
+  }
+
+  const agora=new Date();
+  $('#atualizado').textContent='Atualizado às '+agora.toLocaleTimeString('pt-BR').slice(0,5);
+}
+
+$('#btEntrar').addEventListener('click',entrar);
+$('#pin').addEventListener('keydown',function(e){ if(e.key==='Enter') entrar(); });
+
+async function entrar(){
+  const p=$('#pin').value.trim();
+  if(!p){ $('#erroLogin').textContent='Digite o PIN.'; $('#erroLogin').classList.remove('esconder'); return; }
+  try{
+    PIN=p;
+    await carregar();
+    sessionStorage.setItem('freela_pin',p);
+    $('#erroLogin').classList.add('esconder');
+  }catch(e){
+    PIN='';
+    $('#erroLogin').textContent='PIN incorreto.';
+    $('#erroLogin').classList.remove('esconder');
+  }
+}
+
+$('#btSair').addEventListener('click',function(){
+  PIN=''; sessionStorage.removeItem('freela_pin');
+  $('#painel').classList.add('esconder'); $('#login').classList.remove('esconder');
+  $('#pin').value='';
+});
+
+$('#btAtualizar').addEventListener('click',function(){ carregar().catch(function(e){alert(e.message);}); });
+
+$('#btEstado').addEventListener('click',async function(){
+  const abrir=(DADOS.aberto===false);
+  try{ await rpc('freela_status',{p_pin:PIN,p_aberto:abrir}); await carregar(); }
+  catch(e){ alert(e.message); }
+});
+
+$('#btCopiar').addEventListener('click',async function(){
+  const msg='*CADASTRO DE FREELANCERS — LUARE EVENTOS*\n\nSe você trabalha ou quer trabalhar nos nossos eventos, faça seu cadastro aqui:\n\n'+LINK+'\n\nÉ rapidinho: nome, telefone e tamanho de camisa.';
+  try{ await navigator.clipboard.writeText(msg); alert('Link copiado! Cole no grupo ou na conversa.'); }
+  catch(e){ prompt('Copie o link:',LINK); }
+});
+
+$('#btCsv').addEventListener('click',function(){
+  if(!DADOS || !DADOS.lista || !DADOS.lista.length){ alert('Nenhum cadastro para baixar.'); return; }
+  let csv='\ufeffNome;Telefone;Camisa;Cadastro\n';
+  DADOS.lista.forEach(function(p){
+    csv+='"'+String(p.nome).replace(/"/g,'""')+'";"'+String(p.telefone)+'";"'+String(p.camisa)+'";"'+dataBR(p.criado_em)+'"\n';
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='freelancers-luare.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+(function boot(){
+  const p=sessionStorage.getItem('freela_pin');
+  if(p){ PIN=p; carregar().catch(function(){ PIN=''; sessionStorage.removeItem('freela_pin'); }); }
+})();
+</script>
+</body>
+</html>
