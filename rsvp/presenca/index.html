@@ -783,7 +783,6 @@ function mostrarRes(r, extra){
   var h = '<div class="res ' + cls + '" onclick="fecharRes()">' +
     '<div class="ttl">' + esc(titulo) + '</div>' +
     '<div class="nm">' + esc(r.nome || '—') + '</div>' +
-    (ok ? '<div class="pp">' + pessoas + (pessoas > 1 ? ' pessoas' : ' pessoa') + '</div>' : '') +
     (ok && r.mesa ? '<div class="mx"><small>Mesa</small>' + esc(r.mesa) + '</div>' : '') +
     (ok && r.hora ? '<div class="hr">' + esc(r.hora) + '</div>' : '') +
     (!ok && msg ? '<div style="font-size:24px;font-weight:600;max-width:760px;line-height:1.35;margin-top:18px">' + esc(msg) + '</div>' : '') +
@@ -817,10 +816,6 @@ function abrirAdd(){
       '<h2>Adicionar convidado</h2>' +
       '<p class="hint">Nome fora da lista: cadastra como <b>confirmado</b> e dá entrada na hora.</p>' +
       '<div class="cp"><label>Nome</label><input id="adNome" value="' + esc(nome) + '" autocomplete="off"></div>' +
-      '<div class="cp duo">' +
-        '<div><label>Pessoas</label><select id="adPessoas">' + ops + '</select></div>' +
-        '<div><label>Mesa</label><input id="adMesa" inputmode="numeric" placeholder="Ex.: 7"></div>' +
-      '</div>' +
       '<button class="big" id="adBtn" onclick="addEEntrar()">Cadastrar e dar entrada</button>' +
       '<button class="big g" onclick="fecharAdd()">Cancelar</button>' +
     '</div>';
@@ -838,8 +833,8 @@ function fecharAdd(){
 
 function addEEntrar(){
   var nome = ($('#adNome').value || '').trim();
-  var pessoas = parseInt($('#adPessoas').value, 10) || 1;
-  var mesa = ($('#adMesa').value || '').trim();
+  var pessoas = 1;
+  var mesa = '';
   if (!nome){ return; }
   var b = $('#adBtn');
   if (b){ b.disabled = true; b.textContent = 'Cadastrando...'; }
@@ -858,8 +853,8 @@ function addEEntrar(){
       if (r.ok){
         LISTA.push({
           id:'local-' + Date.now(), nome:r.nome || nome,
-          acompanhantes: (parseInt(r.acompanhantes,10) || (pessoas-1)),
-          mesa: r.mesa || mesa || null, rsvp:'confirmado',
+          acompanhantes: 0,
+          mesa: null, rsvp:'confirmado',
           checkin_em: new Date().toISOString(), token:null
         });
         guardarEvento(EV, LISTA);
